@@ -9,6 +9,7 @@ import {
   BarChart3,
   Calendar,
   Vote,
+  ClipboardList,
   LogOut
 } from 'lucide-react';
 
@@ -26,9 +27,10 @@ const MENUS_POR_ROL = {
     { id: 'encuesta_urgente', label: '5. Encuesta urgente', icon: Vote }
   ],
   delegado: [
-    { id: 'consolidado', label: '1. Consolidado salón', icon: BarChart3 },
-    { id: 'crear_encuesta', label: '2. Encuestas de carga', icon: Vote },
-    { id: 'mi_cronograma', label: '3. Mi cronograma', icon: Calendar }
+    { id: 'mi_cronograma', label: '1. Mi cronograma', icon: Calendar },
+    { id: 'votacion', label: '2. Votar en encuestas', icon: Vote },
+    { id: 'crear_encuesta', label: '3. Crear encuestas carga', icon: ClipboardList },
+    { id: 'consolidado', label: '4. Consolidado salón', icon: BarChart3 }
   ],
   estudiante: [
     { id: 'cronograma', label: '1. Mi cronograma', icon: Calendar },

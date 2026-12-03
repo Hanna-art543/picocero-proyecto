@@ -16,6 +16,14 @@ export default function GestionReportes() {
   const altos = votosIHC.filter((v) => v.valoracion >= 4).length;
   const pctSobrecarga = votosIHC.length ? Math.round((altos / votosIHC.length) * 100) : 0;
 
+  // Contar votos por día alternativo cercano elegido por los estudiantes
+  const conteoDias = votosIHC.reduce((acc, v) => {
+    if (v.diaAlternativoLabel) {
+      acc[v.diaAlternativoLabel] = (acc[v.diaAlternativoLabel] || 0) + 1;
+    }
+    return acc;
+  }, {});
+
   const enviado = reportesDelegado.some((r) => r.cursoSigla === 'IHC');
 
   const handleEnviar = () => {
@@ -27,7 +35,12 @@ export default function GestionReportes() {
       porcentajeSobrecarga: pctSobrecarga,
       totalVotos: votosIHC.length,
       fechaSugeridaDelegado: diaSugerido,
-      diaSugeridoLabel: diaSugerido === '2026-11-13' ? 'Vie 13/11' : 'Lun 16/11',
+      diaSugeridoLabel:
+        diaSugerido === '2026-11-12'
+          ? 'Jue 12/11'
+          : diaSugerido === '2026-11-13'
+          ? 'Vie 13/11'
+          : 'Lun 16/11',
       mensajeDelegado: comentario
     });
   };
@@ -58,14 +71,25 @@ export default function GestionReportes() {
 
       <div className="bg-white p-5 rounded-xl border border-slate-200 space-y-4">
         <h3 className="font-bold text-sm text-slate-800">Enviar reporte simplificado al Docente (William Bornas)</h3>
+
+        {Object.keys(conteoDias).length > 0 && (
+          <div className="bg-blue-50 border border-blue-200 rounded-lg px-3.5 py-2.5 text-xs text-blue-900">
+            <strong>Días cercanos votados por el salón:</strong>{' '}
+            {Object.entries(conteoDias)
+              .map(([dia, cant]) => `${dia} (${cant} ${cant === 1 ? 'voto' : 'votos'})`)
+              .join(' · ')}
+          </div>
+        )}
+
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
             <label className="block text-xs font-semibold text-slate-600 mb-1">Fecha alternativa consensuada</label>
             <select
               value={diaSugerido}
               onChange={(e) => setDiaSugerido(e.target.value)}
-              className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm"
+              className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white"
             >
+              <option value="2026-11-12">Jueves 12/11 (+1 día hábil)</option>
               <option value="2026-11-13">Viernes 13/11 (Recomendada por el salón)</option>
               <option value="2026-11-16">Lunes 16/11</option>
             </select>
