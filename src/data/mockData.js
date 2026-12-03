@@ -1,3 +1,11 @@
+export const USUARIOS_SISTEMA = [
+  { id: 'u-coord', rol: 'coordinacion', nombre: 'Dra. Elena López', correo: 'elopez@unsa.edu.pe', cargo: 'Directora de Escuela - EPIS', pass: '1234' },
+  { id: 'u-doc1', rol: 'docente', nombre: 'William Milton Bornas Rios', correo: 'wbornas@unsa.edu.pe', cargo: 'Docente (IHC · OyM)', cursos: ['IHC', 'OyM'], pass: '1234' },
+  { id: 'u-doc2', rol: 'docente', nombre: 'Mg. Carlos Pérez', correo: 'cperez@unsa.edu.pe', cargo: 'Docente (ADA)', cursos: ['ADA'], pass: '1234' },
+  { id: 'u-del', rol: 'delegado', nombre: 'Camila Mendoza (Delegada)', correo: 'cmendoza@unsa.edu.pe', cargo: 'Delegada Ciclo IV · Grupo A', estudianteId: 'E01', pass: '1234' },
+  { id: 'u-est', rol: 'estudiante', nombre: 'Bruno Huamán', correo: 'bhuaman@unsa.edu.pe', cargo: 'Estudiante Ciclo IV · Grupo A', estudianteId: 'E02', pass: '1234' }
+];
+
 export const INITIAL_DATA = {
   periodoActivo: '2026-B',
   anioCicloSeleccionado: 'IV',
@@ -26,8 +34,8 @@ export const INITIAL_DATA = {
     { anio: 5, ciclo: 'X', estado: 'Sin cargar' }
   ],
 
-  cursos: [
-    // --- PRIMER SEMESTRE (I) ---
+cursos: [
+    // --- PRIMER AÑO: PRIMER SEMESTRE (I) ---
     { codigo: '2501101', sigla: 'AL', nombre: 'ÁLGEBRA LINEAL', ciclo: 'I', creditos: 4, silaboCargado: true, asignaciones: [{ grupo: 'A', docente: 'Dr. Luis Mendoza', estudiantes: ['E01', 'E02'] }, { grupo: 'B', docente: 'Mg. Rosa Torres', estudiantes: ['E03'] }] },
     { codigo: '2501102', sigla: 'ED1', nombre: 'ESTRUCTURAS DISCRETAS I', ciclo: 'I', creditos: 4, silaboCargado: true, asignaciones: [{ grupo: 'A', docente: 'Mg. Carlos Pérez', estudiantes: ['E01', 'E02'] }] },
     { codigo: '2501103', sigla: 'IDS', nombre: 'INTRODUCCIÓN AL DESARROLLO DE SOFTWARE', ciclo: 'I', creditos: 5, silaboCargado: true, asignaciones: [{ grupo: 'A', docente: 'Ing. Ana Vargas', estudiantes: ['E01', 'E02'] }, { grupo: 'B', docente: 'Ing. Jorge Quispe', estudiantes: ['E03'] }] },
@@ -36,7 +44,7 @@ export const INITIAL_DATA = {
     { codigo: '2501106', sigla: 'MTA', nombre: 'METODOLOGÍA DEL TRABAJO ACADÉMICO', ciclo: 'I', creditos: 2, silaboCargado: true, asignaciones: [{ grupo: 'A', docente: 'Dra. Elena Suárez', estudiantes: ['E01', 'E02'] }] },
     { codigo: '2501107', sigla: 'MB', nombre: 'MATEMÁTICA BÁSICA', ciclo: 'I', creditos: 4, silaboCargado: true, asignaciones: [{ grupo: 'A', docente: 'Mg. Pedro Castillo', estudiantes: ['E01', 'E02'] }] },
 
-    // --- SEGUNDO SEMESTRE (II) ---
+    // --- PRIMER AÑO: SEGUNDO SEMESTRE (II) ---
     { codigo: '2501208', sigla: 'C1V', nombre: 'CÁLCULO EN UNA VARIABLE', ciclo: 'II', creditos: 5, silaboCargado: true, asignaciones: [{ grupo: 'A', docente: 'Dr. Luis Mendoza', estudiantes: ['E01', 'E02'] }] },
     { codigo: '2501209', sigla: 'ED2', nombre: 'ESTRUCTURAS DISCRETAS II', ciclo: 'II', creditos: 3, silaboCargado: true, asignaciones: [{ grupo: 'A', docente: 'Mg. Carlos Pérez', estudiantes: ['E01', 'E02'] }] },
     { codigo: '2501210', sigla: 'IDW', nombre: 'INTRODUCCIÓN AL DESARROLLO WEB', ciclo: 'II', creditos: 4, silaboCargado: true, asignaciones: [{ grupo: 'A', docente: 'Ing. Ana Vargas', estudiantes: ['E01', 'E02'] }, { grupo: 'B', docente: 'Ing. Luis Paredes', estudiantes: ['E03'] }] },
@@ -45,7 +53,7 @@ export const INITIAL_DATA = {
     { codigo: '2501213', sigla: 'RN', nombre: 'REALIDAD NACIONAL', ciclo: 'II', creditos: 2, silaboCargado: true, asignaciones: [{ grupo: 'A', docente: 'Mg. Mario Gómez', estudiantes: ['E01', 'E02'] }] },
     { codigo: '2501214', sigla: 'TND', nombre: 'TALLER DE NARRATIVA DIGITAL', ciclo: 'II', creditos: 3, silaboCargado: true, asignaciones: [{ grupo: 'A', docente: 'Lic. Sofía Díaz', estudiantes: ['E01', 'E02'] }] },
 
-    // --- TERCER SEMESTRE (III) ---
+    // --- SEGUNDO AÑO: TERCER SEMESTRE (III) ---
     { codigo: '2502115', sigla: 'CVV', nombre: 'CÁLCULO EN VARIAS VARIABLES', ciclo: 'III', creditos: 5, silaboCargado: true, asignaciones: [{ grupo: 'A', docente: 'Dr. Luis Mendoza', estudiantes: ['E01', 'E02'] }] },
     { codigo: '2502116', sigla: 'EDA', nombre: 'ESTRUCTURA DE DATOS Y ALGORITMOS', ciclo: 'III', creditos: 4, silaboCargado: true, asignaciones: [{ grupo: 'A', docente: 'Mg. Carlos Pérez', estudiantes: ['E01', 'E02'] }] },
     { codigo: '2502117', sigla: 'DAW', nombre: 'DESARROLLO DE APLICACIONES WEB', ciclo: 'III', creditos: 4, silaboCargado: true, asignaciones: [{ grupo: 'A', docente: 'Ing. Ana Vargas', estudiantes: ['E01', 'E02'] }] },
@@ -55,92 +63,16 @@ export const INITIAL_DATA = {
     { codigo: '2502121', sigla: 'CI', nombre: 'CIUDADANÍA E INTERCULTURALIDAD', ciclo: 'III', creditos: 2, silaboCargado: true, asignaciones: [{ grupo: 'A', docente: 'Mg. Mario Gómez', estudiantes: ['E01', 'E02'] }] },
     { codigo: '2502122', sigla: 'TIOT', nombre: 'TALLER DE INTERNET DE LAS COSAS', ciclo: 'III', creditos: 2, silaboCargado: true, asignaciones: [{ grupo: 'A', docente: 'Ing. Jorge Quispe', estudiantes: ['E01', 'E02'] }] },
 
-    // --- CUARTO SEMESTRE (IV - FOCO DE PRUEBAS) ---
-    {
-      codigo: '2502223',
-      sigla: 'EST',
-      nombre: 'ESTADÍSTICA MATEMÁTICA, PROBABILIDADES Y MÉTODOS EMPÍRICOS',
-      ciclo: 'IV',
-      creditos: 4,
-      silaboCargado: true,
-      asignaciones: [
-        { grupo: 'A', docente: 'Dr. Roberto Flores (Curso Ancla)', estudiantes: ['E01', 'E02', 'E03', 'E04', 'E05'] },
-        { grupo: 'B', docente: 'Mg. Pedro Castillo', estudiantes: ['E06', 'E07'] }
-      ]
-    },
-    {
-      codigo: '2502224',
-      sigla: 'AC',
-      nombre: 'ARQUITECTURA DE COMPUTADORAS',
-      ciclo: 'IV',
-      creditos: 3,
-      silaboCargado: true,
-      asignaciones: [
-        { grupo: 'A', docente: 'Ing. Jorge Luis Quispe', estudiantes: ['E01', 'E02', 'E03', 'E05'] },
-        { grupo: 'B', docente: 'Ing. Luis Paredes', estudiantes: ['E04', 'E06'] }
-      ]
-    },
-    {
-      codigo: '2502225',
-      sigla: 'ADA',
-      nombre: 'ANÁLISIS Y DISEÑO DE ALGORITMOS',
-      ciclo: 'IV',
-      creditos: 4,
-      silaboCargado: false,
-      asignaciones: [
-        { grupo: 'A', docente: 'Mg. Carlos Pérez', estudiantes: ['E01', 'E02', 'E04', 'E05'] },
-        { grupo: 'B', docente: 'Mg. Carlos Pérez', estudiantes: ['E03', 'E06'] }
-      ]
-    },
-    {
-      codigo: '2502226',
-      sigla: 'IHC',
-      nombre: 'INTERACCIÓN HUMANO COMPUTADOR',
-      ciclo: 'IV',
-      creditos: 3,
-      silaboCargado: true,
-      asignaciones: [
-        { grupo: 'A', docente: 'William Milton Bornas Rios', estudiantes: ['E01', 'E02', 'E03', 'E04', 'E05'] },
-        { grupo: 'B', docente: 'Dra. María Elena Torres', estudiantes: ['E06', 'E07', 'E08'] },
-        { grupo: 'C', docente: 'Mg. Carlos Mendoza', estudiantes: ['E09', 'E10'] }
-      ]
-    },
-    {
-      codigo: '2502227',
-      sigla: 'OyM',
-      nombre: 'ORGANIZACIÓN Y MÉTODOS',
-      ciclo: 'IV',
-      creditos: 3,
-      silaboCargado: true,
-      asignaciones: [
-        { grupo: 'A', docente: 'William Milton Bornas Rios', estudiantes: ['E01', 'E02', 'E03', 'E04'] },
-        { grupo: 'B', docente: 'Lic. Patricia Ramos', estudiantes: ['E05', 'E06'] }
-      ]
-    },
-    {
-      codigo: '2502228',
-      sigla: 'ECA',
-      nombre: 'ECOLOGÍA Y CONSERVACIÓN AMBIENTAL',
-      ciclo: 'IV',
-      creditos: 3,
-      silaboCargado: false,
-      asignaciones: [
-        { grupo: 'A', docente: 'Blgo. César Morales', estudiantes: ['E01', 'E02', 'E03'] }
-      ]
-    },
-    {
-      codigo: '2502229',
-      sigla: 'PPA',
-      nombre: 'POLÍTICAS PÚBLICAS Y ANTICORRUPCIÓN',
-      ciclo: 'IV',
-      creditos: 2,
-      silaboCargado: false,
-      asignaciones: [
-        { grupo: 'A', docente: 'Abg. Silvia Herrera', estudiantes: ['E01', 'E02', 'E04'] }
-      ]
-    },
+    // --- SEGUNDO AÑO: CUARTO SEMESTRE (IV) ---
+    { codigo: '2502223', sigla: 'EST', nombre: 'ESTADÍSTICA MATEMÁTICA, PROBABILIDADES Y MÉTODOS EMPÍRICOS', ciclo: 'IV', creditos: 4, silaboCargado: true, asignaciones: [{ grupo: 'A', docente: 'Dr. Roberto Flores (Curso Ancla)', estudiantes: ['E01', 'E02', 'E03', 'E04', 'E05'] }, { grupo: 'B', docente: 'Mg. Pedro Castillo', estudiantes: ['E06', 'E07'] }] },
+    { codigo: '2502224', sigla: 'AC', nombre: 'ARQUITECTURA DE COMPUTADORAS', ciclo: 'IV', creditos: 3, silaboCargado: true, asignaciones: [{ grupo: 'A', docente: 'Ing. Jorge Luis Quispe', estudiantes: ['E01', 'E02', 'E03', 'E05'] }, { grupo: 'B', docente: 'Ing. Luis Paredes', estudiantes: ['E04', 'E06'] }] },
+    { codigo: '2502225', sigla: 'ADA', nombre: 'ANÁLISIS Y DISEÑO DE ALGORITMOS', ciclo: 'IV', creditos: 4, silaboCargado: false, asignaciones: [{ grupo: 'A', docente: 'Mg. Carlos Pérez', estudiantes: ['E01', 'E02', 'E04', 'E05'] }, { grupo: 'B', docente: 'Mg. Carlos Pérez', estudiantes: ['E03', 'E06'] }] },
+    { codigo: '2502226', sigla: 'IHC', nombre: 'INTERACCIÓN HUMANO COMPUTADOR', ciclo: 'IV', creditos: 3, silaboCargado: true, asignaciones: [{ grupo: 'A', docente: 'William Milton Bornas Rios', estudiantes: ['E01', 'E02', 'E03', 'E04', 'E05'] }, { grupo: 'B', docente: 'Dra. María Elena Torres', estudiantes: ['E06', 'E07', 'E08'] }, { grupo: 'C', docente: 'Mg. Carlos Mendoza', estudiantes: ['E09', 'E10'] }] },
+    { codigo: '2502227', sigla: 'OyM', nombre: 'ORGANIZACIÓN Y MÉTODOS', ciclo: 'IV', creditos: 3, silaboCargado: true, asignaciones: [{ grupo: 'A', docente: 'William Milton Bornas Rios', estudiantes: ['E01', 'E02', 'E03', 'E04'] }, { grupo: 'B', docente: 'Lic. Patricia Ramos', estudiantes: ['E05', 'E06'] }] },
+    { codigo: '2502228', sigla: 'ECA', nombre: 'ECOLOGÍA Y CONSERVACIÓN AMBIENTAL', ciclo: 'IV', creditos: 3, silaboCargado: false, asignaciones: [{ grupo: 'A', docente: 'Blgo. César Morales', estudiantes: ['E01', 'E02', 'E03'] }] },
+    { codigo: '2502229', sigla: 'PPA', nombre: 'POLÍTICAS PÚBLICAS Y ANTICORRUPCIÓN', ciclo: 'IV', creditos: 2, silaboCargado: false, asignaciones: [{ grupo: 'A', docente: 'Abg. Silvia Herrera', estudiantes: ['E01', 'E02', 'E04'] }] },
 
-    // --- QUINTO SEMESTRE (V) ---
+    // --- TERCER AÑO: QUINTO SEMESTRE (V) ---
     { codigo: '2503130', sigla: 'IO', nombre: 'INVESTIGACIÓN DE OPERACIONES', ciclo: 'V', creditos: 3, silaboCargado: true, asignaciones: [{ grupo: 'A', docente: 'Dr. Roberto Flores', estudiantes: ['E01'] }] },
     { codigo: '2503131', sigla: 'RCD', nombre: 'REDES Y COMUNICACIÓN DE DATOS', ciclo: 'V', creditos: 4, silaboCargado: true, asignaciones: [{ grupo: 'A', docente: 'Ing. Luis Paredes', estudiantes: ['E01'] }] },
     { codigo: '2503132', sigla: 'TAIHC', nombre: 'TÓPICOS AVANZADOS DE LA INTERACCIÓN HUMANO COMPUTADOR', ciclo: 'V', creditos: 3, silaboCargado: true, asignaciones: [{ grupo: 'A', docente: 'William Milton Bornas Rios', estudiantes: ['E01'] }] },
@@ -150,7 +82,7 @@ export const INITIAL_DATA = {
     { codigo: '2503136', sigla: 'MICS', nombre: 'METODOLOGÍA DE LA INVESTIGACIÓN CIENTÍFICA EN SISTEMAS', ciclo: 'V', creditos: 2, silaboCargado: true, asignaciones: [{ grupo: 'A', docente: 'Dra. María Elena Torres', estudiantes: ['E01'] }] },
     { codigo: '2503137', sigla: 'TSL', nombre: 'TALLER DE SIMULACIÓN EN LEGO', ciclo: 'V', creditos: 3, silaboCargado: true, asignaciones: [{ grupo: 'A', docente: 'Ing. Jorge Quispe', estudiantes: ['E01'] }] },
 
-    // --- SEXTO SEMESTRE (VI) ---
+    // --- TERCER AÑO: SEXTO SEMESTRE (VI) ---
     { codigo: '2503238', sigla: 'MN', nombre: 'MÉTODOS NUMÉRICOS', ciclo: 'VI', creditos: 4, silaboCargado: true, asignaciones: [{ grupo: 'A', docente: 'Dr. Luis Mendoza', estudiantes: ['E01'] }] },
     { codigo: '2503239', sigla: 'SO', nombre: 'SISTEMAS OPERATIVOS', ciclo: 'VI', creditos: 4, silaboCargado: true, asignaciones: [{ grupo: 'A', docente: 'Ing. Luis Paredes', estudiantes: ['E01'] }] },
     { codigo: '2503240', sigla: 'TO', nombre: 'TECNOLOGÍAS DE OBJETOS', ciclo: 'VI', creditos: 4, silaboCargado: true, asignaciones: [{ grupo: 'A', docente: 'Ing. Jorge Quispe', estudiantes: ['E01'] }] },
@@ -159,38 +91,56 @@ export const INITIAL_DATA = {
     { codigo: '2503243', sigla: 'TBA', nombre: 'TALLER DE BUSINESS ANALYTICS', ciclo: 'VI', creditos: 3, silaboCargado: true, asignaciones: [{ grupo: 'A', docente: 'Dr. Roberto Flores', estudiantes: ['E01'] }] },
     { codigo: '2503244', sigla: 'RAII', nombre: 'REDACCIÓN DE ARTÍCULOS E INFORMES DE INVESTIGACIÓN', ciclo: 'VI', creditos: 2, silaboCargado: true, asignaciones: [{ grupo: 'A', docente: 'Dra. María Elena Torres', estudiantes: ['E01'] }] },
 
-    // --- SÉPTIMO SEMESTRE (VII) ---
-    { codigo: '2504145', sigla: 'FC', nombre: 'FÍSICA COMPUTACIONAL', ciclo: 'VII', creditos: 3, silaboCargado: false, asignaciones: [{ grupo: 'A', docente: 'Por asignar', estudiantes: ['E01'] }] },
-    { codigo: '2504146', sigla: 'IA', nombre: 'INTELIGENCIA ARTIFICIAL', ciclo: 'VII', creditos: 4, silaboCargado: false, asignaciones: [{ grupo: 'A', docente: 'Por asignar', estudiantes: ['E01'] }] },
-    { codigo: '2504147', sigla: 'SI2', nombre: 'SEGURIDAD INFORMÁTICA', ciclo: 'VII', creditos: 4, silaboCargado: false, asignaciones: [{ grupo: 'A', docente: 'Por asignar', estudiantes: ['E01'] }] },
-    { codigo: '2504148', sigla: 'SDP', nombre: 'SISTEMAS DISTRIBUIDOS Y PARALELOS', ciclo: 'VII', creditos: 4, silaboCargado: false, asignaciones: [{ grupo: 'A', docente: 'Por asignar', estudiantes: ['E01'] }] },
-    { codigo: '2504149', sigla: 'DAS', nombre: 'DISEÑO Y ARQUITECTURA DE SOFTWARE', ciclo: 'VII', creditos: 4, silaboCargado: false, asignaciones: [{ grupo: 'A', docente: 'Por asignar', estudiantes: ['E01'] }] },
-    { codigo: '2504150', sigla: 'CPS', nombre: 'CALIDAD Y PRUEBAS DE SOFTWARE', ciclo: 'VII', creditos: 3, silaboCargado: false, asignaciones: [{ grupo: 'A', docente: 'Por asignar', estudiantes: ['E01'] }] },
-    { codigo: '2504151', sigla: 'TB', nombre: 'TALLER DE BLOCKCHAIN', ciclo: 'VII', creditos: 4, silaboCargado: false, asignaciones: [{ grupo: 'A', docente: 'Por asignar', estudiantes: ['E01'] }] },
+    // --- CUARTO AÑO: SÉPTIMO SEMESTRE (VII) ---
+    { codigo: '2504145', sigla: 'FC', nombre: 'FÍSICA COMPUTACIONAL', ciclo: 'VII', creditos: 3, silaboCargado: false, asignaciones: [{ grupo: 'A', docente: 'Dr. Luis Mendoza', estudiantes: ['E01'] }] },
+    { codigo: '2504146', sigla: 'IA', nombre: 'INTELIGENCIA ARTIFICIAL', ciclo: 'VII', creditos: 4, silaboCargado: false, asignaciones: [{ grupo: 'A', docente: 'Dr. Roberto Flores', estudiantes: ['E01'] }] },
+    { codigo: '2504147', sigla: 'SI2', nombre: 'SEGURIDAD INFORMÁTICA', ciclo: 'VII', creditos: 4, silaboCargado: false, asignaciones: [{ grupo: 'A', docente: 'Ing. Luis Paredes', estudiantes: ['E01'] }] },
+    { codigo: '2504148', sigla: 'SDP', nombre: 'SISTEMAS DISTRIBUIDOS Y PARALELOS', ciclo: 'VII', creditos: 4, silaboCargado: false, asignaciones: [{ grupo: 'A', docente: 'Ing. Jorge Quispe', estudiantes: ['E01'] }] },
+    { codigo: '2504149', sigla: 'DAS', nombre: 'DISEÑO Y ARQUITECTURA DE SOFTWARE', ciclo: 'VII', creditos: 4, silaboCargado: false, asignaciones: [{ grupo: 'A', docente: 'Ing. Ana Vargas', estudiantes: ['E01'] }] },
+    { codigo: '2504150', sigla: 'CPS', nombre: 'CALIDAD Y PRUEBAS DE SOFTWARE', ciclo: 'VII', creditos: 3, silaboCargado: false, asignaciones: [{ grupo: 'A', docente: 'Dra. María Elena Torres', estudiantes: ['E01'] }] },
+    { codigo: '2504151', sigla: 'TB', nombre: 'TALLER DE BLOCKCHAIN', ciclo: 'VII', creditos: 4, silaboCargado: false, asignaciones: [{ grupo: 'A', docente: 'Mg. Carlos Mendoza', estudiantes: ['E01'] }] },
 
-    // --- OCTAVO SEMESTRE (VIII) ---
-    { codigo: '2504252', sigla: 'GP', nombre: 'GESTIÓN DE PROYECTOS', ciclo: 'VIII', creditos: 4, silaboCargado: false, asignaciones: [{ grupo: 'A', docente: 'Por asignar', estudiantes: ['E01'] }] },
-    { codigo: '2504253', sigla: 'MCDE', nombre: 'MANTENIMIENTO, CONFIGURACIÓN, DESPLIEGUE Y EVOLUCIÓN DE SOFTWARE', ciclo: 'VIII', creditos: 5, silaboCargado: false, asignaciones: [{ grupo: 'A', docente: 'Por asignar', estudiantes: ['E01'] }] },
-    { codigo: '2504254', sigla: 'TI', nombre: 'TECNOLOGÍAS DE INFORMACIÓN', ciclo: 'VIII', creditos: 4, silaboCargado: false, asignaciones: [{ grupo: 'A', docente: 'Por asignar', estudiantes: ['E01'] }] },
-    { codigo: '2504255', sigla: 'IDSA', nombre: 'INTRODUCCIÓN AL DESARROLLO DE SOFTWARE ÁGIL (E)', ciclo: 'VIII', creditos: 4, silaboCargado: false, asignaciones: [{ grupo: 'A', docente: 'Electivo', estudiantes: ['E01'] }] },
-    { codigo: '2504261', sigla: 'ML1', nombre: 'MACHINE LEARNING I (E)', ciclo: 'VIII', creditos: 4, silaboCargado: false, asignaciones: [{ grupo: 'A', docente: 'Electivo', estudiantes: ['E01'] }] },
-    { codigo: '2504263', sigla: 'NOSQL', nombre: 'BASE DE DATOS NOSQL (E)', ciclo: 'VIII', creditos: 4, silaboCargado: false, asignaciones: [{ grupo: 'A', docente: 'Electivo', estudiantes: ['E01'] }] },
+    // --- CUARTO AÑO: OCTAVO SEMESTRE (VIII - TODOS LOS OBLIGATORIOS Y ELECTIVOS) ---
+    { codigo: '2504252', sigla: 'GP', nombre: 'GESTIÓN DE PROYECTOS', ciclo: 'VIII', creditos: 4, silaboCargado: false, asignaciones: [{ grupo: 'A', docente: 'Lic. Patricia Ramos', estudiantes: ['E01'] }] },
+    { codigo: '2504253', sigla: 'MCDE', nombre: 'MANTENIMIENTO, CONFIGURACIÓN, DESPLIEGUE Y EVOLUCIÓN DE SOFTWARE', ciclo: 'VIII', creditos: 5, silaboCargado: false, asignaciones: [{ grupo: 'A', docente: 'Ing. Ana Vargas', estudiantes: ['E01'] }] },
+    { codigo: '2504254', sigla: 'TI', nombre: 'TECNOLOGÍAS DE INFORMACIÓN', ciclo: 'VIII', creditos: 4, silaboCargado: false, asignaciones: [{ grupo: 'A', docente: 'Mg. Mario Gómez', estudiantes: ['E01'] }] },
+    { codigo: '2504255', sigla: 'IDSA', nombre: 'INTRODUCCIÓN AL DESARROLLO DE SOFTWARE ÁGIL (E)', ciclo: 'VIII', creditos: 4, silaboCargado: false, asignaciones: [{ grupo: 'A', docente: 'Electivo · Ing. Ana Vargas', estudiantes: ['E01'] }] },
+    { codigo: '2504256', sigla: 'IDM', nombre: 'INTRODUCCIÓN AL DESARROLLO MÓVIL (E)', ciclo: 'VIII', creditos: 4, silaboCargado: false, asignaciones: [{ grupo: 'A', docente: 'Electivo · Ing. Jorge Quispe', estudiantes: ['E01'] }] },
+    { codigo: '2504257', sigla: 'IDV', nombre: 'INTRODUCCIÓN AL DESARROLLO DE VIDEOJUEGOS (E)', ciclo: 'VIII', creditos: 4, silaboCargado: false, asignaciones: [{ grupo: 'A', docente: 'Electivo · Mg. Carlos Mendoza', estudiantes: ['E01'] }] },
+    { codigo: '2504258', sigla: 'IC', nombre: 'INTRODUCCIÓN A LA CIBERSEGURIDAD (E)', ciclo: 'VIII', creditos: 4, silaboCargado: false, asignaciones: [{ grupo: 'A', docente: 'Electivo · Ing. Luis Paredes', estudiantes: ['E01'] }] },
+    { codigo: '2504259', sigla: 'CA', nombre: 'CRIPTOGRAFÍA Y AUTENTICACIÓN (E)', ciclo: 'VIII', creditos: 4, silaboCargado: false, asignaciones: [{ grupo: 'A', docente: 'Electivo · Mg. Carlos Pérez', estudiantes: ['E01'] }] },
+    { codigo: '2504260', sigla: 'SSHE', nombre: 'SEGURIDAD DE SOFTWARE Y HACKING ÉTICO (E)', ciclo: 'VIII', creditos: 4, silaboCargado: false, asignaciones: [{ grupo: 'A', docente: 'Electivo · Ing. Luis Paredes', estudiantes: ['E01'] }] },
+    { codigo: '2504261', sigla: 'ML1', nombre: 'MACHINE LEARNING I (E)', ciclo: 'VIII', creditos: 4, silaboCargado: false, asignaciones: [{ grupo: 'A', docente: 'Electivo · Dr. Roberto Flores', estudiantes: ['E01'] }] },
+    { codigo: '2504262', sigla: 'VD', nombre: 'VISUALIZACIÓN DE DATOS (E)', ciclo: 'VIII', creditos: 4, silaboCargado: false, asignaciones: [{ grupo: 'A', docente: 'Electivo · William Milton Bornas Rios', estudiantes: ['E01'] }] },
+    { codigo: '2504263', sigla: 'NOSQL', nombre: 'BASE DE DATOS NOSQL (E)', ciclo: 'VIII', creditos: 4, silaboCargado: false, asignaciones: [{ grupo: 'A', docente: 'Electivo · Mg. Ana Vargas', estudiantes: ['E01'] }] },
 
-    // --- NOVENO SEMESTRE (IX) ---
-    { codigo: '2505164', sigla: 'PI1', nombre: 'PROYECTO INTEGRADOR I', ciclo: 'IX', creditos: 3, silaboCargado: false, asignaciones: [{ grupo: 'A', docente: 'Por asignar', estudiantes: ['E01'] }] },
-    { codigo: '2505165', sigla: 'GES', nombre: 'GESTIÓN DE EMPRENDIMIENTO DE SOFTWARE', ciclo: 'IX', creditos: 3, silaboCargado: false, asignaciones: [{ grupo: 'A', docente: 'Por asignar', estudiantes: ['E01'] }] },
-    { codigo: '2505166', sigla: 'FTI', nombre: 'FUNDAMENTOS DE TRABAJO DE INVESTIGACIÓN', ciclo: 'IX', creditos: 4, silaboCargado: false, asignaciones: [{ grupo: 'A', docente: 'Por asignar', estudiantes: ['E01'] }] },
-    { codigo: '2505167', sigla: 'EGD', nombre: 'ÉTICA GENERAL Y DEONTOLOGÍA', ciclo: 'IX', creditos: 2, silaboCargado: false, asignaciones: [{ grupo: 'A', docente: 'Por asignar', estudiantes: ['E01'] }] },
-    { codigo: '2505168', sigla: 'FDSN', nombre: 'FUNDAMENTOS DE DESARROLLO DE SOFTWARE EN LA NUBE (E)', ciclo: 'IX', creditos: 4, silaboCargado: false, asignaciones: [{ grupo: 'A', docente: 'Electivo', estudiantes: ['E01'] }] },
-    { codigo: '2505176', sigla: 'BDCC', nombre: 'BIG DATA Y CLOUD COMPUTING (E)', ciclo: 'IX', creditos: 4, silaboCargado: false, asignaciones: [{ grupo: 'A', docente: 'Electivo', estudiantes: ['E01'] }] },
+    // --- QUINTO AÑO: NOVENO SEMESTRE (IX - TODOS LOS OBLIGATORIOS Y ELECTIVOS) ---
+    { codigo: '2505164', sigla: 'PI1', nombre: 'PROYECTO INTEGRADOR I', ciclo: 'IX', creditos: 3, silaboCargado: false, asignaciones: [{ grupo: 'A', docente: 'Dra. Elena López', estudiantes: ['E01'] }] },
+    { codigo: '2505165', sigla: 'GES', nombre: 'GESTIÓN DE EMPRENDIMIENTO DE SOFTWARE', ciclo: 'IX', creditos: 3, silaboCargado: false, asignaciones: [{ grupo: 'A', docente: 'Lic. Patricia Ramos', estudiantes: ['E01'] }] },
+    { codigo: '2505166', sigla: 'FTI', nombre: 'FUNDAMENTOS DE TRABAJO DE INVESTIGACIÓN', ciclo: 'IX', creditos: 4, silaboCargado: false, asignaciones: [{ grupo: 'A', docente: 'Dra. María Elena Torres', estudiantes: ['E01'] }] },
+    { codigo: '2505167', sigla: 'EGD', nombre: 'ÉTICA GENERAL Y DEONTOLOGÍA', ciclo: 'IX', creditos: 2, silaboCargado: false, asignaciones: [{ grupo: 'A', docente: 'Mg. Mario Gómez', estudiantes: ['E01'] }] },
+    { codigo: '2505168', sigla: 'FDSN', nombre: 'FUNDAMENTOS DE DESARROLLO DE SOFTWARE EN LA NUBE (E)', ciclo: 'IX', creditos: 4, silaboCargado: false, asignaciones: [{ grupo: 'A', docente: 'Electivo · Ing. Jorge Quispe', estudiantes: ['E01'] }] },
+    { codigo: '2505169', sigla: 'TADM', nombre: 'TÓPICOS AVANZADOS DE DESARROLLO MÓVIL (E)', ciclo: 'IX', creditos: 4, silaboCargado: false, asignaciones: [{ grupo: 'A', docente: 'Electivo · Ing. Jorge Quispe', estudiantes: ['E01'] }] },
+    { codigo: '2505170', sigla: 'TTADSA', nombre: 'TÓPICOS Y TÉCNICAS AVANZADAS DE DESARROLLO DE SOFTWARE ÁGIL (E)', ciclo: 'IX', creditos: 4, silaboCargado: false, asignaciones: [{ grupo: 'A', docente: 'Electivo · Ing. Ana Vargas', estudiantes: ['E01'] }] },
+    { codigo: '2505171', sigla: 'TAC', nombre: 'TÓPICOS AVANZADOS EN CIBERSEGURIDAD (E)', ciclo: 'IX', creditos: 4, silaboCargado: false, asignaciones: [{ grupo: 'A', docente: 'Electivo · Ing. Luis Paredes', estudiantes: ['E01'] }] },
+    { codigo: '2505172', sigla: 'GSI', nombre: 'GOBIERNO DE LA SEGURIDAD DE INFORMACIÓN (E)', ciclo: 'IX', creditos: 4, silaboCargado: false, asignaciones: [{ grupo: 'A', docente: 'Electivo · Mg. Carlos Pérez', estudiantes: ['E01'] }] },
+    { codigo: '2505173', sigla: 'SBIA', nombre: 'SEGURIDAD BASADA EN INTELIGENCIA ARTIFICIAL (E)', ciclo: 'IX', creditos: 4, silaboCargado: false, asignaciones: [{ grupo: 'A', docente: 'Electivo · Dr. Roberto Flores', estudiantes: ['E01'] }] },
+    { codigo: '2505174', sigla: 'ML2', nombre: 'MACHINE LEARNING II (E)', ciclo: 'IX', creditos: 4, silaboCargado: false, asignaciones: [{ grupo: 'A', docente: 'Electivo · Dr. Roberto Flores', estudiantes: ['E01'] }] },
+    { codigo: '2505175', sigla: 'GD', nombre: 'GESTIÓN DE DATOS (E)', ciclo: 'IX', creditos: 4, silaboCargado: false, asignaciones: [{ grupo: 'A', docente: 'Electivo · Mg. Ana Vargas', estudiantes: ['E01'] }] },
+    { codigo: '2505176', sigla: 'BDCC', nombre: 'BIG DATA Y CLOUD COMPUTING (E)', ciclo: 'IX', creditos: 4, silaboCargado: false, asignaciones: [{ grupo: 'A', docente: 'Electivo · Ing. Jorge Quispe', estudiantes: ['E01'] }] },
 
-    // --- DÉCIMO SEMESTRE (X) ---
-    { codigo: '2505277', sigla: 'PI2', nombre: 'PROYECTO INTEGRADOR II', ciclo: 'X', creditos: 4, silaboCargado: false, asignaciones: [{ grupo: 'A', docente: 'Por asignar', estudiantes: ['E01'] }] },
-    { codigo: '2505278', sigla: 'PPP', nombre: 'PRÁCTICAS PREPROFESIONALES', ciclo: 'X', creditos: 3, silaboCargado: false, asignaciones: [{ grupo: 'A', docente: 'Por asignar', estudiantes: ['E01'] }] },
-    { codigo: '2505279', sigla: 'TI2', nombre: 'TRABAJO DE INVESTIGACIÓN', ciclo: 'X', creditos: 4, silaboCargado: false, asignaciones: [{ grupo: 'A', docente: 'Por asignar', estudiantes: ['E01'] }] },
-    { codigo: '2505280', sigla: 'AE', nombre: 'ARQUITECTURA EMPRESARIAL', ciclo: 'X', creditos: 2, silaboCargado: false, asignaciones: [{ grupo: 'A', docente: 'Por asignar', estudiantes: ['E01'] }] },
-    { codigo: '2505285', sigla: 'DL', nombre: 'DEEP LEARNING (E)', ciclo: 'X', creditos: 4, silaboCargado: false, asignaciones: [{ grupo: 'A', docente: 'Electivo', estudiantes: ['E01'] }] },
-    { codigo: '2505287', sigla: 'DEVOPS', nombre: 'TALLER DE DEVOPS', ciclo: 'X', creditos: 3, silaboCargado: false, asignaciones: [{ grupo: 'A', docente: 'Por asignar', estudiantes: ['E01'] }] }
+    // --- QUINTO AÑO: DÉCIMO SEMESTRE (X - TODOS LOS OBLIGATORIOS Y ELECTIVOS) ---
+    { codigo: '2505277', sigla: 'PI2', nombre: 'PROYECTO INTEGRADOR II', ciclo: 'X', creditos: 4, silaboCargado: false, asignaciones: [{ grupo: 'A', docente: 'Dra. Elena López', estudiantes: ['E01'] }] },
+    { codigo: '2505278', sigla: 'PPP', nombre: 'PRÁCTICAS PREPROFESIONALES', ciclo: 'X', creditos: 3, silaboCargado: false, asignaciones: [{ grupo: 'A', docente: 'Coordinación EPIS', estudiantes: ['E01'] }] },
+    { codigo: '2505279', sigla: 'TI2', nombre: 'TRABAJO DE INVESTIGACIÓN', ciclo: 'X', creditos: 4, silaboCargado: false, asignaciones: [{ grupo: 'A', docente: 'Dra. María Elena Torres', estudiantes: ['E01'] }] },
+    { codigo: '2505280', sigla: 'AE', nombre: 'ARQUITECTURA EMPRESARIAL', ciclo: 'X', creditos: 2, silaboCargado: false, asignaciones: [{ grupo: 'A', docente: 'Lic. Patricia Ramos', estudiantes: ['E01'] }] },
+    { codigo: '2505281', sigla: 'TADV', nombre: 'TÓPICOS AVANZADOS DE DESARROLLO DE VIDEOJUEGOS (E)', ciclo: 'X', creditos: 4, silaboCargado: false, asignaciones: [{ grupo: 'A', docente: 'Electivo · Mg. Carlos Mendoza', estudiantes: ['E01'] }] },
+    { codigo: '2505282', sigla: 'DANFS', nombre: 'DESARROLLO DE APLICACIONES EN LA NUBE FULL STACK (E)', ciclo: 'X', creditos: 4, silaboCargado: false, asignaciones: [{ grupo: 'A', docente: 'Electivo · Ing. Ana Vargas', estudiantes: ['E01'] }] },
+    { codigo: '2505283', sigla: 'ADF', nombre: 'AUDITORIA DIGITAL FORENSE (E)', ciclo: 'X', creditos: 4, silaboCargado: false, asignaciones: [{ grupo: 'A', docente: 'Electivo · Ing. Luis Paredes', estudiantes: ['E01'] }] },
+    { codigo: '2505284', sigla: 'ALSCO', nombre: 'ASPECTOS LEGALES DE SEGURIDAD Y CONTINUIDAD DE LA ORGANIZACIÓN (E)', ciclo: 'X', creditos: 4, silaboCargado: false, asignaciones: [{ grupo: 'A', docente: 'Electivo · Mg. Carlos Pérez', estudiantes: ['E01'] }] },
+    { codigo: '2505285', sigla: 'DL', nombre: 'DEEP LEARNING (E)', ciclo: 'X', creditos: 4, silaboCargado: false, asignaciones: [{ grupo: 'A', docente: 'Electivo · Dr. Roberto Flores', estudiantes: ['E01'] }] },
+    { codigo: '2505286', sigla: 'MD', nombre: 'MINERÍA DE DATOS (E)', ciclo: 'X', creditos: 4, silaboCargado: false, asignaciones: [{ grupo: 'A', docente: 'Electivo · Mg. Ana Vargas', estudiantes: ['E01'] }] },
+    { codigo: '2505287', sigla: 'DEVOPS', nombre: 'TALLER DE DEVOPS', ciclo: 'X', creditos: 3, silaboCargado: false, asignaciones: [{ grupo: 'A', docente: 'Ing. Jorge Quispe', estudiantes: ['E01'] }] }
   ],
 
   actividades: [

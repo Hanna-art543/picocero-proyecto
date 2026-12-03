@@ -5,8 +5,8 @@ export default function TopBar() {
   const {
     periodoActivo,
     cambiarPeriodo,
-    rolActual,
-    setRolActual,
+    sesionActiva,
+    cambiarRolRapido,
     semanaActual,
     avanzarSemana,
     modoDesarrollador,
@@ -16,18 +16,20 @@ export default function TopBar() {
 
   return (
     <header className="bg-[#162749] text-white shadow-md sticky top-0 z-50 border-b border-slate-700">
-      <div className="max-w-7xl mx-auto px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
+      <div className="px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
           <div className="bg-white text-[#162749] font-black px-2.5 py-1 rounded text-xs tracking-wide">
             EPIS • UNSA
           </div>
           <div>
             <h1 className="font-bold text-sm leading-tight">Coordinación y Carga Académica</h1>
-            <p className="text-[11px] text-slate-300">Feria de Proyectos 2026 • Semestre {periodoActivo}</p>
+            <p className="text-[11px] text-slate-300">
+              Feria de Proyectos 2026 • Semestre {periodoActivo} • Sesión: <span className="text-amber-300 font-semibold">{sesionActiva?.nombre}</span>
+            </p>
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5 text-xs">
+        <div className="flex flex-wrap items-center gap-2 text-xs">
           {/* Selector Periodo */}
           <div className="flex items-center gap-1.5 bg-[#0f1c36] px-2.5 py-1.5 rounded-lg border border-slate-700">
             <span className="text-slate-400">Periodo:</span>
@@ -41,18 +43,18 @@ export default function TopBar() {
             </select>
           </div>
 
-          {/* Selector Rol */}
+          {/* Selector Cambio Rápido de Rol */}
           <div className="flex items-center gap-1.5 bg-[#0f1c36] px-2.5 py-1.5 rounded-lg border border-slate-700">
             <span className="text-slate-400">Ver como:</span>
             <select
-              value={rolActual}
-              onChange={(e) => setRolActual(e.target.value)}
+              value={sesionActiva?.rol || 'docente'}
+              onChange={(e) => cambiarRolRapido(e.target.value)}
               className="bg-transparent font-semibold text-amber-300 focus:outline-none cursor-pointer"
             >
-              <option value="coordinacion" className="text-slate-900">Coordinación</option>
+              <option value="coordinacion" className="text-slate-900">Coordinación (Dra. López)</option>
               <option value="docente" className="text-slate-900">Docente (William Bornas)</option>
-              <option value="delegado" className="text-slate-900">Delegado (Grupo A)</option>
-              <option value="estudiante" className="text-slate-900">Estudiante (E02 · Bruno)</option>
+              <option value="delegado" className="text-slate-900">Delegado (Camila Mendoza)</option>
+              <option value="estudiante" className="text-slate-900">Estudiante (Bruno Huamán)</option>
             </select>
           </div>
 

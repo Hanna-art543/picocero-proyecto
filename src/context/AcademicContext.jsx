@@ -1,8 +1,15 @@
 import { createContext, useContext, useState, useEffect } from 'react';
-import { INITIAL_DATA } from '../data/mockData';
+import { INITIAL_DATA, USUARIOS_SISTEMA } from '../data/mockData';
 
 const AcademicContext = createContext();
-const STORAGE_KEY = 'epis_unsa_mapa_carga_v2';
+const STORAGE_KEY = 'epis_unsa_mapa_carga_v3';
+
+const DEFAULT_TAB_POR_ROL = {
+  coordinacion: 'datos',
+  docente: 'resumen',
+  delegado: 'consolidado',
+  estudiante: 'cronograma'
+};
 
 export function AcademicProvider({ children }) {
   const [state, setState] = useState(() => {
@@ -13,6 +20,25 @@ export function AcademicProvider({ children }) {
   useEffect(() => {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
   }, [state]);
+
+  const iniciarSesion = (usuarioObj) => {
+    setState((prev) => ({
+      ...prev,
+      sesionActiva: usuarioObj,
+      tabActiva: DEFAULT_TAB_POR_ROL[usuarioObj.rol] || 'datos'
+    }));
+  };
+
+  const cerrarSesion = () => {
+    setState((prev) => ({ ...prev, sesionActiva: null }));
+  };
+
+  const cambiarRolRapido = (nuevoRol) => {
+    const user = USUARIOS_SISTEMA.find((u) => u.rol === nuevoRol) || USUARIOS_SISTEMA[0];
+    iniciarSesion(user);
+  };
+
+  const setTabActiva = (tab) => setState((prev) => ({ ...prev, tabActiva: tab }));
 
   const ciclosHabilitados = state.periodoActivo.endsWith('-A')
     ? ['I', 'III', 'V', 'VII', 'IX']
@@ -27,9 +53,9 @@ export function AcademicProvider({ children }) {
     }));
   };
 
-  const setRolActual = (rol) => setState((prev) => ({ ...prev, rolActual: rol }));
   const setAnioCiclo = (ciclo) => setState((prev) => ({ ...prev, anioCicloSeleccionado: ciclo }));
   const toggleModoDesarrollador = () => setState((prev) => ({ ...prev, modoDesarrollador: !prev.modoDesarrollador }));
+  const setModoDesarrollador = (val) => setState((prev) => ({ ...prev, modoDesarrollador: val }));
   const avanzarSemana = () => setState((prev) => ({ ...prev, semanaActual: Math.min(16, prev.semanaActual + 1) }));
 
   const agregarActividad = (nuevaAct) => {
@@ -91,18 +117,22 @@ export function AcademicProvider({ children }) {
 
   const resetDemo = () => {
     localStorage.removeItem(STORAGE_KEY);
-    setState(INITIAL_DATA);
+    setState({ ...INITIAL_DATA, sesionActiva: state.sesionActiva });
   };
 
   return (
     <AcademicContext.Provider
       value={{
         ...state,
+        iniciarSesion,
+        cerrarSesion,
+        cambiarRolRapido,
+        setTabActiva,
         ciclosHabilitados,
         cambiarPeriodo,
-        setRolActual,
         setAnioCiclo,
         toggleModoDesarrollador,
+        setModoDesarrollador,
         avanzarSemana,
         agregarActividad,
         registrarVotoEstudiante,
