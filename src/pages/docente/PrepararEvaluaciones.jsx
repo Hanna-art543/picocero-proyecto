@@ -1,8 +1,9 @@
 import { useState, useEffect } from 'react';
 import { useAcademic } from '../../context/AcademicContext';
+import { MATRICULAS_POR_CURSO_GRUPO } from '../../data/mockData';
 import { calcularRecomendacionDijkstra } from '../../utils/dijkstraEngine';
 import SemaforoBadge from '../../components/SemaforoBadge';
-import { Sparkles, Check, MessageSquare, Code2, CalendarOff } from 'lucide-react';
+import { Sparkles, Check, MessageSquare, Code2, CalendarOff, FlaskConical } from 'lucide-react';
 
 function generarVentanaDiasHabiles(fechaBaseIso) {
   const base = new Date(`${fechaBaseIso}T12:00:00`);
@@ -12,7 +13,7 @@ function generarVentanaDiasHabiles(fechaBaseIso) {
   for (let offset = -2; offset <= 3; offset++) {
     const d = new Date(base);
     d.setDate(base.getDate() + offset);
-    if (d.getDay() === 0) continue; // Excluir domingos
+    if (d.getDay() === 0) continue;
     const iso = d.toISOString().split('T')[0];
     const dd = String(d.getDate()).padStart(2, '0');
     const mm = String(d.getMonth() + 1).padStart(2, '0');
@@ -27,7 +28,6 @@ function generarVentanaDiasHabiles(fechaBaseIso) {
 
 export default function PrepararEvaluaciones() {
   const {
-    cursos,
     actividades,
     feriados,
     agregarActividad,
@@ -46,7 +46,6 @@ export default function PrepararEvaluaciones() {
   const [recomendaciones, setRecomendaciones] = useState([]);
   const [fechaElegida, setFechaElegida] = useState('');
 
-  // Si el docente hizo clic en un día del calendario o en "Aplicar Dijkstra →"
   useEffect(() => {
     if (preseleccionDijkstra) {
       if (preseleccionDijkstra.curso) setCursoSel(preseleccionDijkstra.curso);
@@ -58,28 +57,42 @@ export default function PrepararEvaluaciones() {
     }
   }, [preseleccionDijkstra]);
 
-  // Verificar en vivo si la fecha tentativa cae en feriado o suspensión UNSA
   const feriadoSeleccionado = feriados.find((f) => f.fecha === fechaTentativa);
 
-  // Obtener solo los estudiantes matriculados en ese curso y grupo
-  const cursoObj = cursos.find((c) => c.sigla === cursoSel);
-  const asignacionGrupo = cursoObj?.asignaciones.find((a) => a.grupo === grupoSel);
-  const estudiantesCurso = asignacionGrupo?.estudiantes || ['E01', 'E02', 'E03', 'E04', 'E05'];
+  // Obtener la matrícula heterogénea real de ese curso y grupo (de la población de 40)
+  const claveMatricula = `${cursoSel}-${grupoSel}`;
+  const estudiantesCurso = MATRICULAS_POR_CURSO_GRUPO[claveMatricula] || [];
 
-  const ejecutarDijkstra = () => {
-    const ventanaDias = generarVentanaDiasHabiles(fechaTentativa);
+  const ejecutarDijkstra = (overrideParams = null) => {
+    const c = overrideParams?.curso || cursoSel;
+    const g = overrideParams?.grupo || grupoSel;
+    const p = overrideParams?.peso ?? peso;
+    const f = overrideParams?.fecha || fechaTentativa;
+    const ests = MATRICULAS_POR_CURSO_GRUPO[`${c}-${g}`] || estudiantesCurso;
+
+    const ventanaDias = generarVentanaDiasHabiles(f);
 
     const res = calcularRecomendacionDijkstra({
-      fechaTentativa,
-      pesoNuevo: Number(peso),
-      estudiantesCurso,
+      fechaTentativa: f,
+      pesoNuevo: Number(p),
+      estudiantesCurso: ests,
       actividades,
-      feriados: feriados.map((f) => f.fecha),
+      feriados: feriados.map((fer) => fer.fecha),
       diasHabilesVentana: ventanaDias
     });
 
     setRecomendaciones(res);
     if (res.length > 0) setFechaElegida(res[0].fecha);
+  };
+
+  const probarEscenario = (esc) => {
+    setCursoSel(esc.curso);
+    setGrupoSel(esc.grupo);
+    setTitulo(esc.titulo);
+    setTipo(esc.tipo);
+    setPeso(esc.peso);
+    setFechaTentativa(esc.fecha);
+    ejecutarDijkstra(esc);
   };
 
   const confirmarActividad = () => {
@@ -89,7 +102,7 @@ export default function PrepararEvaluaciones() {
       cursoSigla: cursoSel,
       grupo: grupoSel,
       ciclo: 'IV',
-      semana: 11,
+      semana: 12,
       fecha: opt.fecha,
       dia: opt.diaNombre,
       titulo,
@@ -98,12 +111,85 @@ export default function PrepararEvaluaciones() {
       estudiantes: estudiantesCurso
     });
     setRecomendaciones([]);
-    alert(`Actividad "${titulo}" registrada el ${opt.diaNombre} para ${cursoSel} - Grupo ${grupoSel}. Ya es visible para el delegado y los estudiantes.`);
+    alert(`Actividad "${titulo}" registrada el ${opt.diaNombre} para ${cursoSel} - Grupo ${grupoSel} (${estudiantesCurso.length} alumnos).`);
   };
 
   return (
     <div className="space-y-6">
-      {/* Reporte simplificado recibido del Delegado */}
+      {/* Banco de Pruebas Rápidas del Algoritmo (4 Cursos x Grupos A/B) */}
+      <div className="bg-slate-900 text-slate-100 rounded-xl p-4 border border-slate-700 space-y-2.5">
+        <div className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-amber-400">
+          <FlaskConical className="w-4 h-4" /> Simulador de Escenarios Dijkstra (40 alumnos · Grupos A y B)
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <button
+            type="button"
+            onClick={() =>
+              probarEscenario({
+                curso: 'IHC',
+                grupo: 'A',
+                titulo: 'Práctica UX (26 alumnos Grp A)',
+                tipo: 'Práctica',
+                peso: 4,
+                fecha: '2026-11-18'
+              })
+            }
+            className="bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-semibold px-3 py-1.5 rounded-lg"
+          >
+            1. Probar IHC · Grp A (Peso 4)
+          </button>
+          <button
+            type="button"
+            onClick={() =>
+              probarEscenario({
+                curso: 'OyM',
+                grupo: 'B',
+                titulo: 'Control BPMN (20 alumnos Grp B)',
+                tipo: 'Práctica',
+                peso: 5,
+                fecha: '2026-11-19'
+              })
+            }
+            className="bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-semibold px-3 py-1.5 rounded-lg"
+          >
+            2. Probar OyM · Grp B (Peso 5)
+          </button>
+          <button
+            type="button"
+            onClick={() =>
+              probarEscenario({
+                curso: 'AC',
+                grupo: 'B',
+                titulo: 'Lab Microcontroladores (14 alumnos Grp B)',
+                tipo: 'Práctica',
+                peso: 4,
+                fecha: '2026-11-19'
+              })
+            }
+            className="bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-semibold px-3 py-1.5 rounded-lg"
+          >
+            3. Probar AC · Grp B (Peso 4)
+          </button>
+          <button
+            type="button"
+            onClick={() =>
+              probarEscenario({
+                curso: 'EMAT',
+                grupo: 'A',
+                titulo: 'Examen Parcial Reprogramado (28 alumnos Grp A)',
+                tipo: 'Examen',
+                peso: 5,
+                fecha: '2026-11-11'
+              })
+            }
+            className="bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-semibold px-3 py-1.5 rounded-lg"
+          >
+            4. Probar EMAT · Grp A en Feriado 11/11
+          </button>
+        </div>
+      </div>
+
+      {/* Reporte del Delegado */}
       {reportesDelegado.map((rep) => (
         <div
           key={rep.id}
@@ -146,7 +232,7 @@ export default function PrepararEvaluaciones() {
             </div>
           ) : (
             <span className="text-xs font-bold uppercase px-3 py-1 rounded bg-white border border-slate-200 text-slate-700">
-              Estado: {rep.estado} (Actualizado en cronograma del salón)
+              Estado: {rep.estado}
             </span>
           )}
         </div>
@@ -157,8 +243,8 @@ export default function PrepararEvaluaciones() {
         <div>
           <h2 className="text-lg font-bold text-slate-800">Registrar actividad y recomendación de fecha</h2>
           <p className="text-xs text-slate-500">
-            Analizando únicamente a los <strong>{estudiantesCurso.length} estudiantes</strong> matriculados en{' '}
-            <strong>{cursoSel} · Grupo {grupoSel}</strong>.
+            Analizando individualmente a los <strong>{estudiantesCurso.length} estudiantes</strong> matriculados en{' '}
+            <strong>{cursoSel} · Grupo {grupoSel}</strong> (con sus cruces reales en Grupo A y B).
           </p>
         </div>
 
@@ -168,16 +254,24 @@ export default function PrepararEvaluaciones() {
             <div className="flex gap-1.5">
               <select
                 value={cursoSel}
-                onChange={(e) => setCursoSel(e.target.value)}
-                className="w-full border border-slate-300 rounded-lg px-2.5 py-2 text-sm"
+                onChange={(e) => {
+                  setCursoSel(e.target.value);
+                  setRecomendaciones([]);
+                }}
+                className="w-full border border-slate-300 rounded-lg px-2.5 py-2 text-sm bg-white"
               >
-                <option value="IHC">IHC</option>
-                <option value="OyM">OyM</option>
+                <option value="IHC">IHC · Interacción H-C</option>
+                <option value="OyM">OyM · Org. y Métodos</option>
+                <option value="AC">AC · Arq. Computadoras</option>
+                <option value="EMAT">EMAT · Estadística Mat.</option>
               </select>
               <select
                 value={grupoSel}
-                onChange={(e) => setGrupoSel(e.target.value)}
-                className="border border-slate-300 rounded-lg px-2.5 py-2 text-sm font-bold"
+                onChange={(e) => {
+                  setGrupoSel(e.target.value);
+                  setRecomendaciones([]);
+                }}
+                className="border border-slate-300 rounded-lg px-2.5 py-2 text-sm font-bold bg-white"
               >
                 <option value="A">Grp A</option>
                 <option value="B">Grp B</option>
@@ -190,7 +284,7 @@ export default function PrepararEvaluaciones() {
             <select
               value={tipo}
               onChange={(e) => setTipo(e.target.value)}
-              className="w-full border border-slate-300 rounded-lg px-2.5 py-2 text-sm"
+              className="w-full border border-slate-300 rounded-lg px-2.5 py-2 text-sm bg-white"
             >
               <option value="Práctica">Práctica</option>
               <option value="Examen">Examen</option>
@@ -224,7 +318,6 @@ export default function PrepararEvaluaciones() {
           </div>
         </div>
 
-        {/* Alerta inmediata si la fecha elegida es Feriado o Suspensión de Coordinación */}
         {feriadoSeleccionado && (
           <div className="bg-rose-50 border-2 border-rose-400 rounded-xl p-3.5 text-xs text-rose-900 flex items-start gap-3">
             <CalendarOff className="w-5 h-5 text-rose-600 shrink-0 mt-0.5" />
@@ -233,13 +326,11 @@ export default function PrepararEvaluaciones() {
                 Fecha no laborable establecida por Coordinación UNSA (No hay clases)
               </span>
               El día <strong>{fechaTentativa}</strong> está bloqueado por{' '}
-              <strong>"{feriadoSeleccionado.motivo}"</strong> ({feriadoSeleccionado.tipo || 'Feriado'}). Pulsa{' '}
-              <strong>Calcular recomendación de días</strong> para que Dijkstra te proponga días hábiles alternativos.
+              <strong>"{feriadoSeleccionado.motivo}"</strong>. Dijkstra excluirá esta fecha automáticamente.
             </div>
           </div>
         )}
 
-        {/* Selector de Peso 1-5 */}
         <div>
           <label className="block text-xs font-semibold text-slate-600 mb-1.5">
             Peso / Exigencia académica (1 = Muy baja, 5 = Muy alta)
@@ -270,31 +361,31 @@ export default function PrepararEvaluaciones() {
         </div>
 
         <button
-          onClick={ejecutarDijkstra}
+          onClick={() => ejecutarDijkstra()}
           className="inline-flex items-center gap-2 bg-[#162749] hover:bg-slate-800 text-white text-sm font-semibold px-4 py-2.5 rounded-lg transition"
         >
           <Sparkles className="w-4 h-4 text-amber-300" /> Calcular recomendación de días
         </button>
       </div>
 
-      {/* Cuadro de Recomendaciones */}
+      {/* Cuadro de Recomendaciones con Distribución % de Alumnos */}
       {recomendaciones.length > 0 && (
         <div className="bg-white p-5 rounded-xl border border-slate-200 shadow-sm space-y-4">
           <div className="flex items-center justify-between">
             <h3 className="font-bold text-slate-800 text-sm">
-              Días hábiles recomendados según disponibilidad de tus estudiantes ({cursoSel} - Grupo {grupoSel})
+              Días recomendados según carga individual ({cursoSel} - Grupo {grupoSel} • {estudiantesCurso.length} alumnos)
             </h3>
-            <span className="text-xs text-slate-500">Feriados UNSA excluidos automáticamente</span>
+            <span className="text-xs text-slate-500">Ordenado de menor a mayor impacto</span>
           </div>
 
           <table className="w-full text-sm text-left border-collapse">
             <thead>
               <tr className="border-b border-slate-200 text-xs text-slate-500">
-                <th className="py-2">Seleccionar</th>
+                <th className="py-2">Elegir</th>
                 <th className="py-2">Día</th>
-                <th className="py-2">Carga resultante del grupo</th>
-                <th className="py-2">Est. sobrecargados (&gt;K)</th>
-                <th className="py-2">Índice costo</th>
+                <th className="py-2">Carga promedio salón</th>
+                <th className="py-2">Distribución de los {estudiantesCurso.length} alumnos</th>
+                <th className="py-2">Índice Dijkstra</th>
                 <th className="py-2">Estado</th>
               </tr>
             </thead>
@@ -307,20 +398,40 @@ export default function PrepararEvaluaciones() {
                     fechaElegida === rec.fecha ? 'bg-emerald-50/70' : 'hover:bg-slate-50'
                   }`}
                 >
-                  <td className="py-2.5">
+                  <td className="py-3">
                     <input
                       type="radio"
                       checked={fechaElegida === rec.fecha}
                       onChange={() => setFechaElegida(rec.fecha)}
                     />
                   </td>
-                  <td className="py-2.5 font-bold text-slate-800">{rec.diaNombre}</td>
-                  <td className="py-2.5">
+                  <td className="py-3 font-bold text-slate-800">{rec.diaNombre}</td>
+                  <td className="py-3">
                     <SemaforoBadge porcentaje={rec.cargaGrupoResultante} />
                   </td>
-                  <td className="py-2.5 font-semibold text-slate-700">{rec.nSobrecargados}</td>
-                  <td className="py-2.5 font-mono text-xs text-slate-600">{rec.costoTotal}</td>
-                  <td className="py-2.5">
+                  <td className="py-3 space-y-1.5 min-w-[240px]">
+                    <div className="w-full h-2.5 rounded-full bg-slate-100 overflow-hidden flex">
+                      <div style={{ width: `${rec.pctSobrecargados}%` }} className="bg-rose-500" />
+                      <div style={{ width: `${rec.pctMedia}%` }} className="bg-amber-400" />
+                      <div style={{ width: `${rec.pctBaja}%` }} className="bg-emerald-500" />
+                    </div>
+                    <div className="flex flex-wrap gap-2 text-[11px]">
+                      <span className="font-bold text-rose-700">
+                        Alta: {rec.pctSobrecargados}% ({rec.nSobrecargados})
+                      </span>
+                      <span className="font-semibold text-amber-700">
+                        Media: {rec.pctMedia}% ({rec.nCargaMedia})
+                      </span>
+                      <span className="font-semibold text-emerald-700">
+                        Baja: {rec.pctBaja}% ({rec.nCargaBaja})
+                      </span>
+                    </div>
+                    {rec.resumenCruces && (
+                      <div className="text-[10px] text-slate-500">{rec.resumenCruces}</div>
+                    )}
+                  </td>
+                  <td className="py-3 font-mono text-xs text-slate-600">{rec.costoTotal}</td>
+                  <td className="py-3">
                     {idx === 0 && (
                       <span className="bg-emerald-100 text-emerald-800 text-xs font-bold px-2 py-0.5 rounded">
                         ★ Recomendada
@@ -346,11 +457,10 @@ export default function PrepararEvaluaciones() {
             </button>
           </div>
 
-          {/* Vista oculta: Solo visible si Modo Dev está en ON */}
           {modoDesarrollador && (
             <div className="mt-4 p-4 bg-slate-900 text-slate-100 rounded-xl border border-indigo-500 space-y-3">
               <div className="flex items-center gap-2 text-indigo-300 text-xs font-bold uppercase">
-                <Code2 className="w-4 h-4" /> Modo Desarrollador: Grafo en capas y costos de Dijkstra
+                <Code2 className="w-4 h-4" /> Modo Desarrollador: Grafo en capas DAG y costos de aristas Dijkstra
               </div>
               <div className="flex flex-wrap items-center gap-3 text-xs">
                 <div className="px-3 py-2 rounded-full bg-indigo-600 font-bold">Origen (O)</div>
@@ -366,7 +476,9 @@ export default function PrepararEvaluaciones() {
                   >
                     <div className="font-bold">{n.diaNombre}</div>
                     <div>Costo arista: {n.costoTotal}</div>
-                    <div className="text-[10px] text-slate-400">Sobrecargados: {n.nSobrecargados}</div>
+                    <div className="text-[10px] text-slate-400">
+                      Alta: {n.pctSobrecargados}% · Media: {n.pctMedia}% · Baja: {n.pctBaja}%
+                    </div>
                   </div>
                 ))}
                 <span>→</span>

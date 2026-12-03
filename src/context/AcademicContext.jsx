@@ -2,13 +2,14 @@ import { createContext, useContext, useState, useEffect } from 'react';
 import { INITIAL_DATA, USUARIOS_SISTEMA } from '../data/mockData';
 
 const AcademicContext = createContext();
-const STORAGE_KEY = 'epis_unsa_mapa_carga_v5';
+const STORAGE_KEY = 'epis_unsa_mapa_carga_v8';
 
 const DEFAULT_TAB_POR_ROL = {
   coordinacion: 'datos',
   docente: 'resumen',
-  delegado: 'consolidado',
-  estudiante: 'cronograma'
+  delegado: 'mi_cronograma',
+  estudiante: 'cronograma',
+  desarrollador: 'registrar'
 };
 
 export function AcademicProvider({ children }) {
@@ -25,6 +26,7 @@ export function AcademicProvider({ children }) {
     setState((prev) => ({
       ...prev,
       sesionActiva: usuarioObj,
+      modoDesarrollador: usuarioObj.rol === 'desarrollador' ? true : prev.modoDesarrollador,
       tabActiva: DEFAULT_TAB_POR_ROL[usuarioObj.rol] || 'datos'
     }));
   };
@@ -104,7 +106,6 @@ export function AcademicProvider({ children }) {
   const responderReporteDelegado = (reporteId, nuevoEstado, nuevaFecha, nuevoDiaLabel) => {
     setState((prev) => {
       const rep = prev.reportesDelegado.find((r) => r.id === reporteId);
-      // Si el docente acepta, actualiza la fecha para TODOS los estudiantes y el delegado de ese curso/grupo
       const actividadesActualizadas =
         nuevoEstado === 'aceptado' && rep
           ? prev.actividades.map((a) =>

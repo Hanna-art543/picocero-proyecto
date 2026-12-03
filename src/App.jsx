@@ -41,10 +41,16 @@ function MainContent() {
           {rol === 'docente' && tabActiva === 'mensajes' && <ReportesDocente />}
           {rol === 'docente' && tabActiva === 'encuesta_urgente' && <EncuestasCarga esUrgenteDocente={true} />}
 
-{/* Vistas de Delegado */}
+          {/* Vistas de Delegado */}
           {rol === 'delegado' && (tabActiva === 'mi_cronograma' || tabActiva === 'votacion') && <MiCalendarioEstudiante />}
           {rol === 'delegado' && tabActiva === 'crear_encuesta' && <EncuestasCarga esUrgenteDocente={false} />}
           {rol === 'delegado' && tabActiva === 'consolidado' && <GestionReportes />}
+
+          {/* Vistas de Desarrollador */}
+          {rol === 'desarrollador' && tabActiva === 'registrar' && <PrepararEvaluaciones />}
+          {rol === 'desarrollador' && tabActiva === 'cronograma_general' && <CalendarioMensual />}
+          {rol === 'desarrollador' && tabActiva === 'feriados' && <FeriadosReglas />}
+
           {/* Vistas de Estudiante */}
           {rol === 'estudiante' && (tabActiva === 'cronograma' || tabActiva === 'votacion') && <MiCalendarioEstudiante />}
         </main>

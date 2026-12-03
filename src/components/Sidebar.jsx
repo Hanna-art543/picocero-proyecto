@@ -32,6 +32,11 @@ const MENUS_POR_ROL = {
     { id: 'crear_encuesta', label: '3. Crear encuestas carga', icon: ClipboardList },
     { id: 'consolidado', label: '4. Consolidado salón', icon: BarChart3 }
   ],
+  desarrollador: [
+    { id: 'registrar', label: '1. Simulador Dijkstra & Grafo', icon: PlusCircle },
+    { id: 'cronograma_general', label: '2. Mapa Global 40 Alumnos', icon: Calendar },
+    { id: 'feriados', label: '3. Nodos Bloqueados (UNSA)', icon: CalendarOff }
+  ],
   estudiante: [
     { id: 'cronograma', label: '1. Mi cronograma', icon: Calendar },
     { id: 'votacion', label: '2. Votaciones abiertas', icon: Vote }

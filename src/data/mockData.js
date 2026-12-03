@@ -1,10 +1,30 @@
 export const USUARIOS_SISTEMA = [
   { id: 'u-coord', rol: 'coordinacion', nombre: 'Mg. Percy Oscar Huertas Níquen', correo: 'phuertas@unsa.edu.pe', cargo: 'Director de Escuela - EPIS UNSA', pass: '1234' },
-  { id: 'u-doc1', rol: 'docente', nombre: 'William Milton Bornas Rios', correo: 'wbornas@unsa.edu.pe', cargo: 'Docente (IHC · OyM)', cursos: ['IHC', 'OyM'], pass: '1234' },
-  { id: 'u-doc2', rol: 'docente', nombre: 'Mg. Carlos Pérez', correo: 'cperez@unsa.edu.pe', cargo: 'Docente (ADA)', cursos: ['ADA'], pass: '1234' },
+  { id: 'u-doc1', rol: 'docente', nombre: 'Mg. William Milton Bornas Rios', correo: 'wbornas@unsa.edu.pe', cargo: 'Docente (IHC · OyM · AC · EMAT)', cursos: ['IHC', 'OyM', 'AC', 'EMAT'], pass: '1234' },
+  { id: 'u-doc2', rol: 'docente', nombre: 'Dra. Antonia Quispe Mamani', correo: 'aquispe@unsa.edu.pe', cargo: 'Docente (EMAT)', cursos: ['EMAT'], pass: '1234' },
   { id: 'u-del', rol: 'delegado', nombre: 'Camila Mendoza (Delegada)', correo: 'cmendoza@unsa.edu.pe', cargo: 'Delegada Ciclo IV · Grupo A', estudianteId: 'E01', pass: '1234' },
-  { id: 'u-est', rol: 'estudiante', nombre: 'Bruno Huamán', correo: 'bhuaman@unsa.edu.pe', cargo: 'Estudiante Ciclo IV · Grupo A', estudianteId: 'E02', pass: '1234' }
+  { id: 'u-est', rol: 'estudiante', nombre: 'Bruno Huamán', correo: 'bhuaman@unsa.edu.pe', cargo: 'Estudiante Ciclo IV · Grupo A', estudianteId: 'E02', pass: '1234' },
+  { id: 'u-dev', rol: 'desarrollador', nombre: 'Ing. Modo Desarrollador (Auditoría)', correo: 'dev.epis@unsa.edu.pe', cargo: 'Laboratorio de Pruebas Dijkstra & Grafo DAG', pass: '1234' }
 ];
+
+// Población de 40 estudiantes con matrículas cruzadas entre Grupo A y Grupo B en los 4 cursos
+const TODOS_40 = Array.from({ length: 40 }, (_, i) => `E${String(i + 1).padStart(2, '0')}`);
+const PERFIL_1_12 = TODOS_40.slice(0, 12);   // E01..E12: IHC-A, OyM-A, AC-A, EMAT-A
+const PERFIL_2_10 = TODOS_40.slice(12, 22);  // E13..E22: IHC-A, OyM-B, AC-A, EMAT-A
+const PERFIL_3_8  = TODOS_40.slice(22, 30);  // E23..E30: IHC-B, OyM-A, AC-B, EMAT-B
+const PERFIL_4_6  = TODOS_40.slice(30, 36);  // E31..E36: IHC-B, OyM-B, AC-B, EMAT-A
+const PERFIL_5_4  = TODOS_40.slice(36, 40);  // E37..E40: IHC-A, OyM-B, AC-A, EMAT-B
+
+export const MATRICULAS_POR_CURSO_GRUPO = {
+  'IHC-A': [...PERFIL_1_12, ...PERFIL_2_10, ...PERFIL_5_4], // 26 alumnos
+  'IHC-B': [...PERFIL_3_8, ...PERFIL_4_6],                  // 14 alumnos
+  'OyM-A': [...PERFIL_1_12, ...PERFIL_3_8],                 // 20 alumnos
+  'OyM-B': [...PERFIL_2_10, ...PERFIL_4_6, ...PERFIL_5_4],  // 20 alumnos
+  'AC-A':  [...PERFIL_1_12, ...PERFIL_2_10, ...PERFIL_5_4], // 26 alumnos
+  'AC-B':  [...PERFIL_3_8, ...PERFIL_4_6],                  // 14 alumnos
+  'EMAT-A':[...PERFIL_1_12, ...PERFIL_2_10, ...PERFIL_4_6], // 28 alumnos
+  'EMAT-B':[...PERFIL_3_8, ...PERFIL_5_4]                   // 12 alumnos
+};
 
 export const INITIAL_DATA = {
   sesionActiva: null,
@@ -12,10 +32,10 @@ export const INITIAL_DATA = {
   periodoActivo: '2026-B',
   anioCicloSeleccionado: 'IV',
   hoySimulado: '2026-11-04',
-  semanaActual: 10,
+  semanaActual: 11,
   modoDesarrollador: false,
 
-feriados: [
+  feriados: [
     { id: 'f-1', fecha: '2026-07-11', motivo: 'Día del Docente Universitario', tipo: 'Feriado Institucional UNSA' },
     { id: 'f-2', fecha: '2026-07-21', motivo: 'Día del Trabajador Universitario', tipo: 'Feriado Institucional UNSA' },
     { id: 'f-3', fecha: '2026-08-28', motivo: 'Día de San Agustín', tipo: 'Feriado Institucional UNSA' },
@@ -26,6 +46,7 @@ feriados: [
     { id: 'f-8', fecha: '2026-11-15', motivo: 'Paro Universitario / Huelga', tipo: 'Suspensión' },
     { id: 'f-9', fecha: '2026-12-08', motivo: 'Inmaculada Concepción', tipo: 'Feriado Oficial' }
   ],
+
   ciclosInfo: [
     { anio: 1, ciclo: 'I', estado: 'Publicado' },
     { anio: 1, ciclo: 'II', estado: 'Publicado' },
@@ -39,7 +60,7 @@ feriados: [
     { anio: 5, ciclo: 'X', estado: 'Sin cargar' }
   ],
 
-cursos: [
+  cursos: [
     // --- PRIMER AÑO: PRIMER SEMESTRE (I) ---
     { codigo: '2501101', sigla: 'AL', nombre: 'ÁLGEBRA LINEAL', ciclo: 'I', creditos: 4, silaboCargado: true, asignaciones: [{ grupo: 'A', docente: 'Dr. Luis Mendoza', estudiantes: ['E01', 'E02'] }, { grupo: 'B', docente: 'Mg. Rosa Torres', estudiantes: ['E03'] }] },
     { codigo: '2501102', sigla: 'ED1', nombre: 'ESTRUCTURAS DISCRETAS I', ciclo: 'I', creditos: 4, silaboCargado: true, asignaciones: [{ grupo: 'A', docente: 'Mg. Carlos Pérez', estudiantes: ['E01', 'E02'] }] },
@@ -68,12 +89,68 @@ cursos: [
     { codigo: '2502121', sigla: 'CI', nombre: 'CIUDADANÍA E INTERCULTURALIDAD', ciclo: 'III', creditos: 2, silaboCargado: true, asignaciones: [{ grupo: 'A', docente: 'Mg. Mario Gómez', estudiantes: ['E01', 'E02'] }] },
     { codigo: '2502122', sigla: 'TIOT', nombre: 'TALLER DE INTERNET DE LAS COSAS', ciclo: 'III', creditos: 2, silaboCargado: true, asignaciones: [{ grupo: 'A', docente: 'Ing. Jorge Quispe', estudiantes: ['E01', 'E02'] }] },
 
-    // --- SEGUNDO AÑO: CUARTO SEMESTRE (IV) ---
-    { codigo: '2502223', sigla: 'EST', nombre: 'ESTADÍSTICA MATEMÁTICA, PROBABILIDADES Y MÉTODOS EMPÍRICOS', ciclo: 'IV', creditos: 4, silaboCargado: true, asignaciones: [{ grupo: 'A', docente: 'Dr. Roberto Flores (Curso Ancla)', estudiantes: ['E01', 'E02', 'E03', 'E04', 'E05'] }, { grupo: 'B', docente: 'Mg. Pedro Castillo', estudiantes: ['E06', 'E07'] }] },
-    { codigo: '2502224', sigla: 'AC', nombre: 'ARQUITECTURA DE COMPUTADORAS', ciclo: 'IV', creditos: 3, silaboCargado: true, asignaciones: [{ grupo: 'A', docente: 'Ing. Jorge Luis Quispe', estudiantes: ['E01', 'E02', 'E03', 'E05'] }, { grupo: 'B', docente: 'Ing. Luis Paredes', estudiantes: ['E04', 'E06'] }] },
-    { codigo: '2502225', sigla: 'ADA', nombre: 'ANÁLISIS Y DISEÑO DE ALGORITMOS', ciclo: 'IV', creditos: 4, silaboCargado: false, asignaciones: [{ grupo: 'A', docente: 'Mg. Carlos Pérez', estudiantes: ['E01', 'E02', 'E04', 'E05'] }, { grupo: 'B', docente: 'Mg. Carlos Pérez', estudiantes: ['E03', 'E06'] }] },
-    { codigo: '2502226', sigla: 'IHC', nombre: 'INTERACCIÓN HUMANO COMPUTADOR', ciclo: 'IV', creditos: 3, silaboCargado: true, asignaciones: [{ grupo: 'A', docente: 'William Milton Bornas Rios', estudiantes: ['E01', 'E02', 'E03', 'E04', 'E05'] }, { grupo: 'B', docente: 'Dra. María Elena Torres', estudiantes: ['E06', 'E07', 'E08'] }, { grupo: 'C', docente: 'Mg. Carlos Mendoza', estudiantes: ['E09', 'E10'] }] },
-    { codigo: '2502227', sigla: 'OyM', nombre: 'ORGANIZACIÓN Y MÉTODOS', ciclo: 'IV', creditos: 3, silaboCargado: true, asignaciones: [{ grupo: 'A', docente: 'William Milton Bornas Rios', estudiantes: ['E01', 'E02', 'E03', 'E04'] }, { grupo: 'B', docente: 'Lic. Patricia Ramos', estudiantes: ['E05', 'E06'] }] },
+    // --- SEGUNDO AÑO: CUARTO SEMESTRE (IV - CON MATRÍCULAS CRUZADAS DE 40 ALUMNOS) ---
+    {
+      codigo: '2502223',
+      sigla: 'EMAT',
+      nombre: 'ESTADÍSTICA MATEMÁTICA, PROBABILIDADES Y MÉTODOS EMPÍRICOS',
+      ciclo: 'IV',
+      creditos: 4,
+      silaboCargado: true,
+      asignaciones: [
+        { grupo: 'A', docente: 'Dra. Antonia Quispe Mamani', estudiantes: MATRICULAS_POR_CURSO_GRUPO['EMAT-A'] },
+        { grupo: 'B', docente: 'Dra. Antonia Quispe Mamani', estudiantes: MATRICULAS_POR_CURSO_GRUPO['EMAT-B'] }
+      ]
+    },
+    {
+      codigo: '2502224',
+      sigla: 'AC',
+      nombre: 'ARQUITECTURA DE COMPUTADORAS',
+      ciclo: 'IV',
+      creditos: 3,
+      silaboCargado: true,
+      asignaciones: [
+        { grupo: 'A', docente: 'Ing. Jorge Luis Quispe', estudiantes: MATRICULAS_POR_CURSO_GRUPO['AC-A'] },
+        { grupo: 'B', docente: 'Ing. Luis Paredes', estudiantes: MATRICULAS_POR_CURSO_GRUPO['AC-B'] }
+      ]
+    },
+    {
+      codigo: '2502225',
+      sigla: 'ADA',
+      nombre: 'ANÁLISIS Y DISEÑO DE ALGORITMOS',
+      ciclo: 'IV',
+      creditos: 4,
+      silaboCargado: false,
+      asignaciones: [
+        { grupo: 'A', docente: 'Mg. Carlos Pérez', estudiantes: PERFIL_1_12 },
+        { grupo: 'B', docente: 'Mg. Carlos Pérez', estudiantes: PERFIL_3_8 }
+      ]
+    },
+    {
+      codigo: '2502226',
+      sigla: 'IHC',
+      nombre: 'INTERACCIÓN HUMANO COMPUTADOR',
+      ciclo: 'IV',
+      creditos: 3,
+      silaboCargado: true,
+      asignaciones: [
+        { grupo: 'A', docente: 'Mg. William Milton Bornas Rios', estudiantes: MATRICULAS_POR_CURSO_GRUPO['IHC-A'] },
+        { grupo: 'B', docente: 'Mg. Edith Giovanna Cano Mamani', estudiantes: MATRICULAS_POR_CURSO_GRUPO['IHC-B'] },
+        { grupo: 'C', docente: 'Mg. Diego Alonso Iquira Becerra', estudiantes: ['E09', 'E10'] }
+      ]
+    },
+    {
+      codigo: '2502227',
+      sigla: 'OyM',
+      nombre: 'ORGANIZACIÓN Y MÉTODOS',
+      ciclo: 'IV',
+      creditos: 3,
+      silaboCargado: true,
+      asignaciones: [
+        { grupo: 'A', docente: 'Mg. William Milton Bornas Rios', estudiantes: MATRICULAS_POR_CURSO_GRUPO['OyM-A'] },
+        { grupo: 'B', docente: 'Mg. William Milton Bornas Rios', estudiantes: MATRICULAS_POR_CURSO_GRUPO['OyM-B'] }
+      ]
+    },
     { codigo: '2502228', sigla: 'ECA', nombre: 'ECOLOGÍA Y CONSERVACIÓN AMBIENTAL', ciclo: 'IV', creditos: 3, silaboCargado: false, asignaciones: [{ grupo: 'A', docente: 'Blgo. César Morales', estudiantes: ['E01', 'E02', 'E03'] }] },
     { codigo: '2502229', sigla: 'PPA', nombre: 'POLÍTICAS PÚBLICAS Y ANTICORRUPCIÓN', ciclo: 'IV', creditos: 2, silaboCargado: false, asignaciones: [{ grupo: 'A', docente: 'Abg. Silvia Herrera', estudiantes: ['E01', 'E02', 'E04'] }] },
 
@@ -105,7 +182,7 @@ cursos: [
     { codigo: '2504150', sigla: 'CPS', nombre: 'CALIDAD Y PRUEBAS DE SOFTWARE', ciclo: 'VII', creditos: 3, silaboCargado: false, asignaciones: [{ grupo: 'A', docente: 'Dra. María Elena Torres', estudiantes: ['E01'] }] },
     { codigo: '2504151', sigla: 'TB', nombre: 'TALLER DE BLOCKCHAIN', ciclo: 'VII', creditos: 4, silaboCargado: false, asignaciones: [{ grupo: 'A', docente: 'Mg. Carlos Mendoza', estudiantes: ['E01'] }] },
 
-    // --- CUARTO AÑO: OCTAVO SEMESTRE (VIII - TODOS LOS OBLIGATORIOS Y ELECTIVOS) ---
+    // --- CUARTO AÑO: OCTAVO SEMESTRE (VIII) ---
     { codigo: '2504252', sigla: 'GP', nombre: 'GESTIÓN DE PROYECTOS', ciclo: 'VIII', creditos: 4, silaboCargado: false, asignaciones: [{ grupo: 'A', docente: 'Lic. Patricia Ramos', estudiantes: ['E01'] }] },
     { codigo: '2504253', sigla: 'MCDE', nombre: 'MANTENIMIENTO, CONFIGURACIÓN, DESPLIEGUE Y EVOLUCIÓN DE SOFTWARE', ciclo: 'VIII', creditos: 5, silaboCargado: false, asignaciones: [{ grupo: 'A', docente: 'Ing. Ana Vargas', estudiantes: ['E01'] }] },
     { codigo: '2504254', sigla: 'TI', nombre: 'TECNOLOGÍAS DE INFORMACIÓN', ciclo: 'VIII', creditos: 4, silaboCargado: false, asignaciones: [{ grupo: 'A', docente: 'Mg. Mario Gómez', estudiantes: ['E01'] }] },
@@ -119,7 +196,7 @@ cursos: [
     { codigo: '2504262', sigla: 'VD', nombre: 'VISUALIZACIÓN DE DATOS (E)', ciclo: 'VIII', creditos: 4, silaboCargado: false, asignaciones: [{ grupo: 'A', docente: 'Electivo · William Milton Bornas Rios', estudiantes: ['E01'] }] },
     { codigo: '2504263', sigla: 'NOSQL', nombre: 'BASE DE DATOS NOSQL (E)', ciclo: 'VIII', creditos: 4, silaboCargado: false, asignaciones: [{ grupo: 'A', docente: 'Electivo · Mg. Ana Vargas', estudiantes: ['E01'] }] },
 
-    // --- QUINTO AÑO: NOVENO SEMESTRE (IX - TODOS LOS OBLIGATORIOS Y ELECTIVOS) ---
+    // --- QUINTO AÑO: NOVENO SEMESTRE (IX) ---
     { codigo: '2505164', sigla: 'PI1', nombre: 'PROYECTO INTEGRADOR I', ciclo: 'IX', creditos: 3, silaboCargado: false, asignaciones: [{ grupo: 'A', docente: 'Dra. Elena López', estudiantes: ['E01'] }] },
     { codigo: '2505165', sigla: 'GES', nombre: 'GESTIÓN DE EMPRENDIMIENTO DE SOFTWARE', ciclo: 'IX', creditos: 3, silaboCargado: false, asignaciones: [{ grupo: 'A', docente: 'Lic. Patricia Ramos', estudiantes: ['E01'] }] },
     { codigo: '2505166', sigla: 'FTI', nombre: 'FUNDAMENTOS DE TRABAJO DE INVESTIGACIÓN', ciclo: 'IX', creditos: 4, silaboCargado: false, asignaciones: [{ grupo: 'A', docente: 'Dra. María Elena Torres', estudiantes: ['E01'] }] },
@@ -134,7 +211,7 @@ cursos: [
     { codigo: '2505175', sigla: 'GD', nombre: 'GESTIÓN DE DATOS (E)', ciclo: 'IX', creditos: 4, silaboCargado: false, asignaciones: [{ grupo: 'A', docente: 'Electivo · Mg. Ana Vargas', estudiantes: ['E01'] }] },
     { codigo: '2505176', sigla: 'BDCC', nombre: 'BIG DATA Y CLOUD COMPUTING (E)', ciclo: 'IX', creditos: 4, silaboCargado: false, asignaciones: [{ grupo: 'A', docente: 'Electivo · Ing. Jorge Quispe', estudiantes: ['E01'] }] },
 
-    // --- QUINTO AÑO: DÉCIMO SEMESTRE (X - TODOS LOS OBLIGATORIOS Y ELECTIVOS) ---
+    // --- QUINTO AÑO: DÉCIMO SEMESTRE (X) ---
     { codigo: '2505277', sigla: 'PI2', nombre: 'PROYECTO INTEGRADOR II', ciclo: 'X', creditos: 4, silaboCargado: false, asignaciones: [{ grupo: 'A', docente: 'Dra. Elena López', estudiantes: ['E01'] }] },
     { codigo: '2505278', sigla: 'PPP', nombre: 'PRÁCTICAS PREPROFESIONALES', ciclo: 'X', creditos: 3, silaboCargado: false, asignaciones: [{ grupo: 'A', docente: 'Coordinación EPIS', estudiantes: ['E01'] }] },
     { codigo: '2505279', sigla: 'TI2', nombre: 'TRABAJO DE INVESTIGACIÓN', ciclo: 'X', creditos: 4, silaboCargado: false, asignaciones: [{ grupo: 'A', docente: 'Dra. María Elena Torres', estudiantes: ['E01'] }] },
@@ -149,23 +226,33 @@ cursos: [
   ],
 
   actividades: [
-    { id: 'act-1', cursoSigla: 'IHC', grupo: 'A', ciclo: 'IV', semana: 11, fecha: '2026-11-11', dia: 'Mié 11/11', titulo: 'Examen parcial 2', tipo: 'Examen', peso: 5, estudiantes: ['E01', 'E02', 'E03', 'E04', 'E05'] },
-    { id: 'act-2', cursoSigla: 'IHC', grupo: 'A', ciclo: 'IV', semana: 11, fecha: '2026-11-11', dia: 'Mié 11/11', titulo: 'Evaluación continua 2', tipo: 'Evaluación continua', peso: 3, estudiantes: ['E01', 'E02', 'E03', 'E04', 'E05'] },
-    { id: 'act-3', cursoSigla: 'OyM', grupo: 'A', ciclo: 'IV', semana: 11, fecha: '2026-11-11', dia: 'Mié 11/11', titulo: 'Examen 2', tipo: 'Examen', peso: 5, estudiantes: ['E01', 'E02', 'E03', 'E04'] },
-    { id: 'act-4', cursoSigla: 'OyM', grupo: 'A', ciclo: 'IV', semana: 11, fecha: '2026-11-11', dia: 'Mié 11/11', titulo: 'Evaluación continua 2', tipo: 'Evaluación continua', peso: 3, estudiantes: ['E01', 'E02', 'E03', 'E04'] },
-    { id: 'act-5', cursoSigla: 'EST', grupo: 'A', ciclo: 'IV', semana: 12, fecha: '2026-11-16', dia: 'Lun 16/11', titulo: 'Práctica 3', tipo: 'Práctica', peso: 2, estudiantes: ['E01', 'E02', 'E03', 'E05'] },
-    { id: 'act-6', cursoSigla: 'OyM', grupo: 'A', ciclo: 'IV', semana: 12, fecha: '2026-11-18', dia: 'Mié 18/11', titulo: 'Caso BPM: modelado AS-IS', tipo: 'Trabajo', peso: 3, estudiantes: ['E01', 'E02', 'E03'] },
-    { id: 'act-7', cursoSigla: 'AC', grupo: 'A', ciclo: 'IV', semana: 12, fecha: '2026-11-19', dia: 'Jue 19/11', titulo: 'Informe de laboratorio', tipo: 'Trabajo', peso: 3, estudiantes: ['E01', 'E02', 'E05'] },
-    { id: 'act-8', cursoSigla: 'EST', grupo: 'A', ciclo: 'IV', semana: 13, fecha: '2026-11-26', dia: 'Jue 26/11', titulo: 'Examen 3', tipo: 'Examen', peso: 5, estudiantes: ['E01', 'E02', 'E03', 'E04', 'E05'] },
-    { id: 'act-9', cursoSigla: 'EST', grupo: 'A', ciclo: 'IV', semana: 13, fecha: '2026-11-26', dia: 'Jue 26/11', titulo: 'Evaluación continua 3', tipo: 'Evaluación continua', peso: 3, estudiantes: ['E01', 'E02', 'E03', 'E04', 'E05'] }
+    // Semana 11 (2dos Parciales oficiales)
+    { id: 'act-1', cursoSigla: 'IHC', grupo: 'A', ciclo: 'IV', semana: 11, fecha: '2026-11-11', dia: 'Mié 11/11', titulo: 'Segunda Evaluación Parcial IHC', tipo: 'Examen', peso: 5, estudiantes: MATRICULAS_POR_CURSO_GRUPO['IHC-A'] },
+    { id: 'act-2', cursoSigla: 'OyM', grupo: 'A', ciclo: 'IV', semana: 11, fecha: '2026-11-11', dia: 'Mié 11/11', titulo: 'Segunda Evaluación Parcial OyM', tipo: 'Examen', peso: 5, estudiantes: MATRICULAS_POR_CURSO_GRUPO['OyM-A'] },
+    { id: 'act-3', cursoSigla: 'OyM', grupo: 'B', ciclo: 'IV', semana: 11, fecha: '2026-11-13', dia: 'Vie 13/11', titulo: 'Segunda Evaluación Parcial OyM (Grp B)', tipo: 'Examen', peso: 5, estudiantes: MATRICULAS_POR_CURSO_GRUPO['OyM-B'] },
+
+    // Semana 12 (16/11 al 20/11): Carga distribuida entre los 4 cursos y grupos A/B
+    { id: 'act-4', cursoSigla: 'AC', grupo: 'A', ciclo: 'IV', semana: 12, fecha: '2026-11-16', dia: 'Lun 16/11', titulo: 'Taller Interrupciones e Interfases (Grp A)', tipo: 'Práctica', peso: 5, estudiantes: MATRICULAS_POR_CURSO_GRUPO['AC-A'] },
+    { id: 'act-5', cursoSigla: 'IHC', grupo: 'B', ciclo: 'IV', semana: 12, fecha: '2026-11-17', dia: 'Mar 17/11', titulo: 'Prototipado de Alta Fidelidad (Grp B)', tipo: 'Práctica', peso: 4, estudiantes: MATRICULAS_POR_CURSO_GRUPO['IHC-B'] },
+    { id: 'act-6', cursoSigla: 'OyM', grupo: 'B', ciclo: 'IV', semana: 12, fecha: '2026-11-17', dia: 'Mar 17/11', titulo: 'Taller Modelado BPMN (Grp B)', tipo: 'Práctica', peso: 4, estudiantes: MATRICULAS_POR_CURSO_GRUPO['OyM-B'] },
+    { id: 'act-7', cursoSigla: 'IHC', grupo: 'A', ciclo: 'IV', semana: 12, fecha: '2026-11-18', dia: 'Mié 18/11', titulo: 'Evaluación de Usabilidad y UX (Grp A)', tipo: 'Trabajo', peso: 3, estudiantes: MATRICULAS_POR_CURSO_GRUPO['IHC-A'] },
+    { id: 'act-8', cursoSigla: 'EMAT', grupo: 'A', ciclo: 'IV', semana: 12, fecha: '2026-11-19', dia: 'Jue 19/11', titulo: 'Práctica Prueba de Hipótesis (Grp A)', tipo: 'Práctica', peso: 5, estudiantes: MATRICULAS_POR_CURSO_GRUPO['EMAT-A'] },
+    { id: 'act-9', cursoSigla: 'AC', grupo: 'B', ciclo: 'IV', semana: 12, fecha: '2026-11-19', dia: 'Jue 19/11', titulo: 'Laboratorio Buses e Interfases (Grp B)', tipo: 'Práctica', peso: 4, estudiantes: MATRICULAS_POR_CURSO_GRUPO['AC-B'] },
+    { id: 'act-10', cursoSigla: 'OyM', grupo: 'A', ciclo: 'IV', semana: 12, fecha: '2026-11-20', dia: 'Vie 20/11', titulo: 'Caso Módulos ERP SUNAT (Grp A)', tipo: 'Trabajo', peso: 4, estudiantes: MATRICULAS_POR_CURSO_GRUPO['OyM-A'] },
+    { id: 'act-11', cursoSigla: 'EMAT', grupo: 'B', ciclo: 'IV', semana: 12, fecha: '2026-11-20', dia: 'Vie 20/11', titulo: 'Taller Pruebas de Hipótesis (Grp B)', tipo: 'Práctica', peso: 4, estudiantes: MATRICULAS_POR_CURSO_GRUPO['EMAT-B'] },
+
+    // Semanas siguientes (3ros Parciales)
+    { id: 'act-12', cursoSigla: 'EMAT', grupo: 'A', ciclo: 'IV', semana: 13, fecha: '2026-11-26', dia: 'Jue 26/11', titulo: 'Tercera Evaluación Parcial EMAT', tipo: 'Examen', peso: 5, estudiantes: MATRICULAS_POR_CURSO_GRUPO['EMAT-A'] },
+    { id: 'act-13', cursoSigla: 'AC', grupo: 'A', ciclo: 'IV', semana: 16, fecha: '2026-12-15', dia: 'Mar 15/12', titulo: 'Tercera Evaluación Parcial AC', tipo: 'Examen', peso: 5, estudiantes: MATRICULAS_POR_CURSO_GRUPO['AC-A'] },
+    { id: 'act-14', cursoSigla: 'IHC', grupo: 'A', ciclo: 'IV', semana: 16, fecha: '2026-12-16', dia: 'Mié 16/12', titulo: 'Tercera Evaluación Parcial IHC', tipo: 'Examen', peso: 5, estudiantes: MATRICULAS_POR_CURSO_GRUPO['IHC-A'] }
   ],
 
   votosEstudiantes: [
-    { id: 'v-1', actividadId: 'act-1', cursoSigla: 'IHC', grupo: 'A', estudiante: 'E01', valoracion: 5, motivo: 'Examen de OyM el mismo día' },
-    { id: 'v-2', actividadId: 'act-1', cursoSigla: 'IHC', grupo: 'A', estudiante: 'E02', valoracion: 4, motivo: 'Proyecto de Arquitectura esa semana' },
-    { id: 'v-3', actividadId: 'act-1', cursoSigla: 'IHC', grupo: 'A', estudiante: 'E03', valoracion: 4, motivo: 'Dos evaluaciones el mismo día' },
-    { id: 'v-4', actividadId: 'act-1', cursoSigla: 'IHC', grupo: 'A', estudiante: 'E04', valoracion: 3, motivo: 'Carga normal' },
-    { id: 'v-5', actividadId: 'act-1', cursoSigla: 'IHC', grupo: 'A', estudiante: 'E05', valoracion: 4, motivo: 'Muchos entregables juntos' }
+    { id: 'v-1', actividadId: 'enc-1', cursoSigla: 'IHC', grupo: 'A', estudiante: 'E01', valoracion: 5, diaAlternativoLabel: 'Vie 13/11', motivo: 'Choca con Examen 2 de OyM y Día de la UNSA', fechaRespuesta: '04/11/2026' },
+    { id: 'v-2', actividadId: 'enc-1', cursoSigla: 'IHC', grupo: 'A', estudiante: 'E02', valoracion: 4, diaAlternativoLabel: 'Vie 13/11', motivo: 'Dos parciales el mismo día', fechaRespuesta: '04/11/2026' },
+    { id: 'v-3', actividadId: 'enc-1', cursoSigla: 'IHC', grupo: 'A', estudiante: 'E03', valoracion: 5, diaAlternativoLabel: 'Vie 13/11', motivo: 'Sobrecarga extrema', fechaRespuesta: '04/11/2026' },
+    { id: 'v-4', actividadId: 'enc-1', cursoSigla: 'IHC', grupo: 'A', estudiante: 'E04', valoracion: 4, diaAlternativoLabel: 'Jue 12/11', motivo: 'Cruce de evaluaciones', fechaRespuesta: '04/11/2026' },
+    { id: 'v-5', actividadId: 'enc-1', cursoSigla: 'IHC', grupo: 'A', estudiante: 'E05', valoracion: 2, diaAlternativoLabel: 'Vie 13/11', motivo: 'Puedo rendirlo', fechaRespuesta: '04/11/2026' }
   ],
 
   encuestas: [
@@ -174,10 +261,11 @@ cursos: [
       cursoSigla: 'IHC',
       grupo: 'A',
       actividadId: 'act-1',
-      titulo: 'Percepción de carga - Semana 11 (Examen Parcial 2 IHC vs OyM)',
+      titulo: 'Percepción de carga - Semana 11 (2do Parcial IHC vs OyM)',
       creadoPor: 'delegado',
       apertura: '2026-11-04',
       cierre: '2026-11-10',
+      maxDiasAlternativos: 3,
       preguntaPrincipal: '¿Qué tan alta es tu carga académica en estos días, considerando tus pendientes en todos tus cursos? (1 = muy baja, 5 = muy alta)',
       estado: 'Abierta'
     }
@@ -188,13 +276,13 @@ cursos: [
       id: 'rep-1',
       cursoSigla: 'IHC',
       grupo: 'A',
-      actividadTitulo: 'Examen parcial 2 (Mié 11/11)',
+      actividadTitulo: 'Segunda Evaluación Parcial IHC (Mié 11/11)',
       promedio: 4.0,
       porcentajeSobrecarga: 80,
-      totalVotos: 5,
+      totalVotos: 26,
       fechaSugeridaDelegado: '2026-11-13',
       diaSugeridoLabel: 'Vie 13/11',
-      mensajeDelegado: '80% del salón (Grupo A) reporta cruce fuerte con Examen 2 de OyM el miércoles 11/11. Sugerimos pasarlo al viernes 13/11.',
+      mensajeDelegado: '80% del salón (Grupo A) reporta cruce fuerte con Examen 2 de OyM y feriado Día de la UNSA el miércoles 11/11. Sugerimos pasarlo al viernes 13/11.',
       estado: 'enviado_docente'
     }
   ]
