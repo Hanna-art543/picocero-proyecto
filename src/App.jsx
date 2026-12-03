@@ -12,7 +12,7 @@ import GestionReportes from './pages/delegado/GestionReportes';
 import MiCalendarioEstudiante from './pages/estudiante/MiCalendarioEstudiante';
 
 function MainContent() {
-  const { sesionActiva, tabActiva, feriados } = useAcademic();
+  const { sesionActiva, tabActiva } = useAcademic();
 
   if (!sesionActiva) {
     return <Login />;
@@ -28,21 +28,8 @@ function MainContent() {
         <main className="flex-1 p-6 max-w-6xl">
           {/* Vistas de Coordinación */}
           {rol === 'coordinacion' && tabActiva === 'datos' && <EstructuraCurricular />}
-          {rol === 'coordinacion' && tabActiva === 'feriados' && (
-            <div className="bg-white p-6 rounded-xl border border-slate-200 space-y-3">
-              <h2 className="text-lg font-bold">Feriados Nacionales e Institucionales UNSA</h2>
-              <p className="text-xs text-slate-500">Estas fechas quedan bloqueadas automáticamente en el grafo de Dijkstra.</p>
-              <ul className="divide-y divide-slate-100 text-sm">
-                {feriados.map((f) => (
-                  <li key={f.fecha} className="py-2.5 flex justify-between">
-                    <span className="font-semibold">{f.motivo}</span>
-                    <span className="font-mono text-red-600 font-bold">{f.fecha}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
-          {rol === 'coordinacion' && tabActiva === 'seguimiento' && <EstructuraCurricular />}
+          {rol === 'coordinacion' && tabActiva === 'feriados' && <FeriadosReglas />}
+          {rol === 'coordinacion' && tabActiva === 'seguimiento' && <SeguimientoSemanal />}
 
           {/* Vistas de Docente */}
           {rol === 'docente' && tabActiva === 'resumen' && <ResumenDocente />}
