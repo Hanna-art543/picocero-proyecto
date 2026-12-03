@@ -3,11 +3,14 @@ import Login from './components/Login';
 import TopBar from './components/TopBar';
 import Sidebar from './components/Sidebar';
 import DemoGuiada from './components/DemoGuiada';
+import EncuestasCarga from './components/EncuestasCarga';
+import CalendarioMensual from './components/CalendarioMensual';
 import EstructuraCurricular from './pages/direccion/EstructuraCurricular';
 import FeriadosReglas from './pages/direccion/FeriadosReglas';
 import SeguimientoSemanal from './pages/direccion/SeguimientoSemanal';
 import ResumenDocente from './pages/docente/ResumenDocente';
 import PrepararEvaluaciones from './pages/docente/PrepararEvaluaciones';
+import ReportesDocente from './pages/docente/ReportesDocente';
 import GestionReportes from './pages/delegado/GestionReportes';
 import MiCalendarioEstudiante from './pages/estudiante/MiCalendarioEstudiante';
 
@@ -33,17 +36,18 @@ function MainContent() {
 
           {/* Vistas de Docente */}
           {rol === 'docente' && tabActiva === 'resumen' && <ResumenDocente />}
-          {rol === 'docente' && (tabActiva === 'registrar' || tabActiva === 'mensajes') && <PrepararEvaluaciones />}
+          {rol === 'docente' && tabActiva === 'registrar' && <PrepararEvaluaciones />}
+          {rol === 'docente' && tabActiva === 'cronograma_general' && <CalendarioMensual />}
+          {rol === 'docente' && tabActiva === 'mensajes' && <ReportesDocente />}
           {rol === 'docente' && tabActiva === 'encuesta_urgente' && <EncuestasCarga esUrgenteDocente={true} />}
 
           {/* Vistas de Delegado */}
           {rol === 'delegado' && tabActiva === 'consolidado' && <GestionReportes />}
-          {rol === 'delegado' && tabActiva === 'mi_cronograma' && <MiCalendarioEstudiante />}
           {rol === 'delegado' && tabActiva === 'crear_encuesta' && <EncuestasCarga esUrgenteDocente={false} />}
+          {rol === 'delegado' && tabActiva === 'mi_cronograma' && <MiCalendarioEstudiante />}
+
           {/* Vistas de Estudiante */}
           {rol === 'estudiante' && (tabActiva === 'cronograma' || tabActiva === 'votacion') && <MiCalendarioEstudiante />}
-
-          
         </main>
       </div>
       <DemoGuiada />
