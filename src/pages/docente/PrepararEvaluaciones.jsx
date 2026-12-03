@@ -1,8 +1,29 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useAcademic } from '../../context/AcademicContext';
 import { calcularRecomendacionDijkstra } from '../../utils/dijkstraEngine';
 import SemaforoBadge from '../../components/SemaforoBadge';
-import { Sparkles, Check, MessageSquare, Code2 } from 'lucide-react';
+import { Sparkles, Check, MessageSquare, Code2, CalendarOff } from 'lucide-react';
+
+function generarVentanaDiasHabiles(fechaBaseIso) {
+  const base = new Date(`${fechaBaseIso}T12:00:00`);
+  const diasSemana = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
+  const ventana = [];
+
+  for (let offset = -2; offset <= 3; offset++) {
+    const d = new Date(base);
+    d.setDate(base.getDate() + offset);
+    if (d.getDay() === 0) continue; // Excluir domingos
+    const iso = d.toISOString().split('T')[0];
+    const dd = String(d.getDate()).padStart(2, '0');
+    const mm = String(d.getMonth() + 1).padStart(2, '0');
+    ventana.push({
+      fecha: iso,
+      diaNombre: `${diasSemana[d.getDay()]} ${dd}/${mm}`,
+      offset
+    });
+  }
+  return ventana;
+}
 
 export default function PrepararEvaluaciones() {
   const {
@@ -12,7 +33,8 @@ export default function PrepararEvaluaciones() {
     agregarActividad,
     reportesDelegado,
     responderReporteDelegado,
-    modoDesarrollador
+    modoDesarrollador,
+    preseleccionDijkstra
   } = useAcademic();
 
   const [cursoSel, setCursoSel] = useState('IHC');
@@ -24,20 +46,28 @@ export default function PrepararEvaluaciones() {
   const [recomendaciones, setRecomendaciones] = useState([]);
   const [fechaElegida, setFechaElegida] = useState('');
 
+  // Si el docente hizo clic en un día del calendario o en "Aplicar Dijkstra →"
+  useEffect(() => {
+    if (preseleccionDijkstra) {
+      if (preseleccionDijkstra.curso) setCursoSel(preseleccionDijkstra.curso);
+      if (preseleccionDijkstra.titulo) setTitulo(preseleccionDijkstra.titulo);
+      if (preseleccionDijkstra.tipo) setTipo(preseleccionDijkstra.tipo);
+      if (preseleccionDijkstra.peso) setPeso(preseleccionDijkstra.peso);
+      if (preseleccionDijkstra.fecha) setFechaTentativa(preseleccionDijkstra.fecha);
+      setRecomendaciones([]);
+    }
+  }, [preseleccionDijkstra]);
+
+  // Verificar en vivo si la fecha tentativa cae en feriado o suspensión UNSA
+  const feriadoSeleccionado = feriados.find((f) => f.fecha === fechaTentativa);
+
   // Obtener solo los estudiantes matriculados en ese curso y grupo
   const cursoObj = cursos.find((c) => c.sigla === cursoSel);
   const asignacionGrupo = cursoObj?.asignaciones.find((a) => a.grupo === grupoSel);
   const estudiantesCurso = asignacionGrupo?.estudiantes || ['E01', 'E02', 'E03', 'E04', 'E05'];
 
   const ejecutarDijkstra = () => {
-    // Ventana de 5 días hábiles alrededor de la semana tentativa
-    const ventanaDias = [
-      { fecha: '2026-11-16', diaNombre: 'Lun 16/11', offset: -2 },
-      { fecha: '2026-11-17', diaNombre: 'Mar 17/11', offset: -1 },
-      { fecha: '2026-11-18', diaNombre: 'Mié 18/11', offset: 0 },
-      { fecha: '2026-11-19', diaNombre: 'Jue 19/11', offset: 1 },
-      { fecha: '2026-11-20', diaNombre: 'Vie 20/11', offset: 2 }
-    ];
+    const ventanaDias = generarVentanaDiasHabiles(fechaTentativa);
 
     const res = calcularRecomendacionDijkstra({
       fechaTentativa,
@@ -59,7 +89,7 @@ export default function PrepararEvaluaciones() {
       cursoSigla: cursoSel,
       grupo: grupoSel,
       ciclo: 'IV',
-      semana: 12,
+      semana: 11,
       fecha: opt.fecha,
       dia: opt.diaNombre,
       titulo,
@@ -68,14 +98,17 @@ export default function PrepararEvaluaciones() {
       estudiantes: estudiantesCurso
     });
     setRecomendaciones([]);
-    alert(`Actividad "${titulo}" registrada el ${opt.diaNombre} para ${cursoSel} - Grupo ${grupoSel}.`);
+    alert(`Actividad "${titulo}" registrada el ${opt.diaNombre} para ${cursoSel} - Grupo ${grupoSel}. Ya es visible para el delegado y los estudiantes.`);
   };
 
   return (
     <div className="space-y-6">
       {/* Reporte simplificado recibido del Delegado */}
       {reportesDelegado.map((rep) => (
-        <div key={rep.id} className="bg-amber-50 border border-amber-300 rounded-xl p-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div
+          key={rep.id}
+          className="bg-amber-50 border border-amber-300 rounded-xl p-4 flex flex-col md:flex-row md:items-center justify-between gap-4"
+        >
           <div className="space-y-1">
             <div className="flex items-center gap-2">
               <MessageSquare className="w-4 h-4 text-amber-700" />
@@ -92,7 +125,14 @@ export default function PrepararEvaluaciones() {
           {rep.estado === 'enviado_docente' ? (
             <div className="flex items-center gap-2 shrink-0">
               <button
-                onClick={() => responderReporteDelegado(rep.id, 'aceptado', rep.fechaSugeridaDelegado, rep.diaSugeridoLabel)}
+                onClick={() =>
+                  responderReporteDelegado(
+                    rep.id,
+                    'aceptado',
+                    rep.fechaSugeridaDelegado,
+                    rep.diaSugeridoLabel
+                  )
+                }
                 className="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-3 py-2 rounded-lg"
               >
                 Aceptar cambio ({rep.diaSugeridoLabel})
@@ -106,7 +146,7 @@ export default function PrepararEvaluaciones() {
             </div>
           ) : (
             <span className="text-xs font-bold uppercase px-3 py-1 rounded bg-white border border-slate-200 text-slate-700">
-              Estado: {rep.estado}
+              Estado: {rep.estado} (Actualizado en cronograma del salón)
             </span>
           )}
         </div>
@@ -173,11 +213,31 @@ export default function PrepararEvaluaciones() {
             <input
               type="date"
               value={fechaTentativa}
-              onChange={(e) => setFechaTentativa(e.target.value)}
-              className="w-full border border-slate-300 rounded-lg px-2.5 py-2 text-sm"
+              onChange={(e) => {
+                setFechaTentativa(e.target.value);
+                setRecomendaciones([]);
+              }}
+              className={`w-full border rounded-lg px-2.5 py-2 text-sm ${
+                feriadoSeleccionado ? 'border-rose-500 bg-rose-50 text-rose-900 font-bold' : 'border-slate-300'
+              }`}
             />
           </div>
         </div>
+
+        {/* Alerta inmediata si la fecha elegida es Feriado o Suspensión de Coordinación */}
+        {feriadoSeleccionado && (
+          <div className="bg-rose-50 border-2 border-rose-400 rounded-xl p-3.5 text-xs text-rose-900 flex items-start gap-3">
+            <CalendarOff className="w-5 h-5 text-rose-600 shrink-0 mt-0.5" />
+            <div>
+              <span className="font-extrabold uppercase block text-rose-700">
+                Fecha no laborable establecida por Coordinación UNSA (No hay clases)
+              </span>
+              El día <strong>{fechaTentativa}</strong> está bloqueado por{' '}
+              <strong>"{feriadoSeleccionado.motivo}"</strong> ({feriadoSeleccionado.tipo || 'Feriado'}). Pulsa{' '}
+              <strong>Calcular recomendación de días</strong> para que Dijkstra te proponga días hábiles alternativos.
+            </div>
+          </div>
+        )}
 
         {/* Selector de Peso 1-5 */}
         <div>
@@ -217,14 +277,14 @@ export default function PrepararEvaluaciones() {
         </button>
       </div>
 
-      {/* Cuadro de Recomendaciones (Sin árbol por defecto) */}
+      {/* Cuadro de Recomendaciones */}
       {recomendaciones.length > 0 && (
         <div className="bg-white p-5 rounded-xl border border-slate-200 shadow-sm space-y-4">
           <div className="flex items-center justify-between">
             <h3 className="font-bold text-slate-800 text-sm">
-              Días recomendados según disponibilidad de tus estudiantes ({cursoSel} - Grupo {grupoSel})
+              Días hábiles recomendados según disponibilidad de tus estudiantes ({cursoSel} - Grupo {grupoSel})
             </h3>
-            <span className="text-xs text-slate-500">Ordenado de menor a mayor impacto</span>
+            <span className="text-xs text-slate-500">Feriados UNSA excluidos automáticamente</span>
           </div>
 
           <table className="w-full text-sm text-left border-collapse">

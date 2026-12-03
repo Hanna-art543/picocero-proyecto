@@ -168,6 +168,21 @@ cursos: [
     { id: 'v-5', actividadId: 'act-1', cursoSigla: 'IHC', grupo: 'A', estudiante: 'E05', valoracion: 4, motivo: 'Muchos entregables juntos' }
   ],
 
+  encuestas: [
+    {
+      id: 'enc-1',
+      cursoSigla: 'IHC',
+      grupo: 'A',
+      actividadId: 'act-1',
+      titulo: 'Percepción de carga - Semana 11 (Examen Parcial 2 IHC vs OyM)',
+      creadoPor: 'delegado',
+      apertura: '2026-11-04',
+      cierre: '2026-11-10',
+      preguntaPrincipal: '¿Qué tan alta es tu carga académica en estos días, considerando tus pendientes en todos tus cursos? (1 = muy baja, 5 = muy alta)',
+      estado: 'Abierta'
+    }
+  ],
+
   reportesDelegado: [
     {
       id: 'rep-1',

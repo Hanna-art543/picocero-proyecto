@@ -2,7 +2,7 @@ import { createContext, useContext, useState, useEffect } from 'react';
 import { INITIAL_DATA, USUARIOS_SISTEMA } from '../data/mockData';
 
 const AcademicContext = createContext();
-const STORAGE_KEY = 'epis_unsa_mapa_carga_v4';
+const STORAGE_KEY = 'epis_unsa_mapa_carga_v5';
 
 const DEFAULT_TAB_POR_ROL = {
   coordinacion: 'datos',
@@ -14,7 +14,7 @@ const DEFAULT_TAB_POR_ROL = {
 export function AcademicProvider({ children }) {
   const [state, setState] = useState(() => {
     const saved = localStorage.getItem(STORAGE_KEY);
-    return saved ? JSON.parse(saved) : INITIAL_DATA;
+    return saved ? JSON.parse(saved) : { ...INITIAL_DATA, preseleccionDijkstra: null };
   });
 
   useEffect(() => {
@@ -29,9 +29,7 @@ export function AcademicProvider({ children }) {
     }));
   };
 
-  const cerrarSesion = () => {
-    setState((prev) => ({ ...prev, sesionActiva: null }));
-  };
+  const cerrarSesion = () => setState((prev) => ({ ...prev, sesionActiva: null }));
 
   const cambiarRolRapido = (nuevoRol) => {
     const user = USUARIOS_SISTEMA.find((u) => u.rol === nuevoRol) || USUARIOS_SISTEMA[0];
@@ -39,6 +37,14 @@ export function AcademicProvider({ children }) {
   };
 
   const setTabActiva = (tab) => setState((prev) => ({ ...prev, tabActiva: tab }));
+
+  const irADijkstraConActividad = (datosPreseleccion) => {
+    setState((prev) => ({
+      ...prev,
+      tabActiva: 'registrar',
+      preseleccionDijkstra: datosPreseleccion
+    }));
+  };
 
   const ciclosHabilitados = state.periodoActivo.endsWith('-A')
     ? ['I', 'III', 'V', 'VII', 'IX']
@@ -65,6 +71,16 @@ export function AcademicProvider({ children }) {
     }));
   };
 
+  const crearEncuesta = (nuevaEnc) => {
+    setState((prev) => ({
+      ...prev,
+      encuestas: [
+        { ...nuevaEnc, id: `enc-${Date.now()}`, estado: 'Abierta' },
+        ...(prev.encuestas || [])
+      ]
+    }));
+  };
+
   const registrarVotoEstudiante = (voto) => {
     setState((prev) => ({
       ...prev,
@@ -88,6 +104,7 @@ export function AcademicProvider({ children }) {
   const responderReporteDelegado = (reporteId, nuevoEstado, nuevaFecha, nuevoDiaLabel) => {
     setState((prev) => {
       const rep = prev.reportesDelegado.find((r) => r.id === reporteId);
+      // Si el docente acepta, actualiza la fecha para TODOS los estudiantes y el delegado de ese curso/grupo
       const actividadesActualizadas =
         nuevoEstado === 'aceptado' && rep
           ? prev.actividades.map((a) =>
@@ -122,12 +139,7 @@ export function AcademicProvider({ children }) {
 
     for (let d = new Date(inicio); d <= fin; d.setDate(d.getDate() + 1)) {
       const iso = d.toISOString().split('T')[0];
-      nuevos.push({
-        id: `bloq-${Date.now()}-${iso}`,
-        fecha: iso,
-        motivo,
-        tipo
-      });
+      nuevos.push({ id: `bloq-${Date.now()}-${iso}`, fecha: iso, motivo, tipo });
     }
 
     setState((prev) => {
@@ -149,7 +161,7 @@ export function AcademicProvider({ children }) {
 
   const resetDemo = () => {
     localStorage.removeItem(STORAGE_KEY);
-    setState({ ...INITIAL_DATA, sesionActiva: state.sesionActiva });
+    setState({ ...INITIAL_DATA, sesionActiva: state.sesionActiva, preseleccionDijkstra: null });
   };
 
   return (
@@ -160,6 +172,7 @@ export function AcademicProvider({ children }) {
         cerrarSesion,
         cambiarRolRapido,
         setTabActiva,
+        irADijkstraConActividad,
         ciclosHabilitados,
         cambiarPeriodo,
         setAnioCiclo,
@@ -167,6 +180,7 @@ export function AcademicProvider({ children }) {
         setModoDesarrollador,
         avanzarSemana,
         agregarActividad,
+        crearEncuesta,
         registrarVotoEstudiante,
         enviarReporteAlDocente,
         responderReporteDelegado,

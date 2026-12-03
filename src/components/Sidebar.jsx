@@ -19,13 +19,15 @@ const MENUS_POR_ROL = {
     { id: 'seguimiento', label: '3. Seguimiento semanal', icon: Activity }
   ],
   docente: [
-    { id: 'resumen', label: '1. Resumen por curso', icon: LayoutDashboard },
+    { id: 'resumen', label: '1. Resumen y calendario', icon: LayoutDashboard },
     { id: 'registrar', label: '2. Registrar (Dijkstra)', icon: PlusCircle },
-    { id: 'mensajes', label: '3. Reportes delegado', icon: MessageSquare }
+    { id: 'mensajes', label: '3. Reportes delegado', icon: MessageSquare },
+    { id: 'encuesta_urgente', label: '4. Encuesta urgente', icon: Vote }
   ],
   delegado: [
     { id: 'consolidado', label: '1. Consolidado salón', icon: BarChart3 },
-    { id: 'mi_cronograma', label: '2. Mi cronograma', icon: Calendar }
+    { id: 'crear_encuesta', label: '2. Encuestas de carga', icon: Vote },
+    { id: 'mi_cronograma', label: '3. Mi cronograma', icon: Calendar }
   ],
   estudiante: [
     { id: 'cronograma', label: '1. Mi cronograma', icon: Calendar },
