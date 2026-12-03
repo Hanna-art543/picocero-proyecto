@@ -19,13 +19,17 @@ export default function EstructuraCurricular() {
 
   const ciclosFiltrados = ciclosInfo.filter((c) => ciclosHabilitados.includes(c.ciclo));
   const cursosDelCiclo = cursos.filter((c) => c.ciclo === anioCicloSeleccionado);
+  const totalCreditosCiclo = cursosDelCiclo.reduce((acc, c) => acc + c.creditos, 0);
 
-  const handleFileUpload = async (e) => {
+const handleFileUpload = async (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    const { codigoDetectado, siglaDetectada, actividadesExtraidas } = await parsearArchivoSilabo(file);
+    const { codigoDetectado, siglaDetectada, nombreDetectado, creditosDetectados, actividadesExtraidas } =
+      await parsearArchivoSilabo(file, cursos);
     importarSilaboParseado(codigoDetectado, actividadesExtraidas);
-    setMensajeCarga(`Sílabo procesado: ${siglaDetectada} (${codigoDetectado}) - ${actividadesExtraidas.length} evaluaciones extraídas.`);
+    setMensajeCarga(
+      `Sílabo procesado: ${codigoDetectado} - ${nombreDetectado} (${creditosDetectados} créd.) • ${actividadesExtraidas.length} evaluaciones registradas.`
+    );
   };
 
   return (
