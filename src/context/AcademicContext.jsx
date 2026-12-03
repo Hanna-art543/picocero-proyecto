@@ -170,6 +170,8 @@ const agregarBloqueoFechas = ({ motivo, tipo, fechaInicio, fechaFin }) => {
         enviarReporteAlDocente,
         responderReporteDelegado,
         importarSilaboParseado,
+        agregarBloqueoFechas,
+        eliminarBloqueoFecha,
         resetDemo
       }}
     >
