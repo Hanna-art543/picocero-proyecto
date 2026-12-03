@@ -1,5 +1,5 @@
 export const USUARIOS_SISTEMA = [
-  { id: 'u-coord', rol: 'coordinacion', nombre: 'Dra. Elena López', correo: 'elopez@unsa.edu.pe', cargo: 'Directora de Escuela - EPIS', pass: '1234' },
+  { id: 'u-coord', rol: 'coordinacion', nombre: 'Mg. Percy Oscar Huertas Níquen', correo: 'phuertas@unsa.edu.pe', cargo: 'Director de Escuela - EPIS UNSA', pass: '1234' },
   { id: 'u-doc1', rol: 'docente', nombre: 'William Milton Bornas Rios', correo: 'wbornas@unsa.edu.pe', cargo: 'Docente (IHC · OyM)', cursos: ['IHC', 'OyM'], pass: '1234' },
   { id: 'u-doc2', rol: 'docente', nombre: 'Mg. Carlos Pérez', correo: 'cperez@unsa.edu.pe', cargo: 'Docente (ADA)', cursos: ['ADA'], pass: '1234' },
   { id: 'u-del', rol: 'delegado', nombre: 'Camila Mendoza (Delegada)', correo: 'cmendoza@unsa.edu.pe', cargo: 'Delegada Ciclo IV · Grupo A', estudianteId: 'E01', pass: '1234' },
@@ -7,20 +7,25 @@ export const USUARIOS_SISTEMA = [
 ];
 
 export const INITIAL_DATA = {
+  sesionActiva: null,
+  tabActiva: 'datos',
   periodoActivo: '2026-B',
   anioCicloSeleccionado: 'IV',
-  rolActual: 'coordinacion',
-  usuarioActual: 'William Bornas',
   hoySimulado: '2026-11-04',
   semanaActual: 10,
   modoDesarrollador: false,
 
   feriados: [
-    { fecha: '2026-10-08', motivo: 'Combate de Angamos' },
-    { fecha: '2026-11-01', motivo: 'Día de Todos los Santos' },
-    { fecha: '2026-12-08', motivo: 'Inmaculada Concepción' }
+    { id: 'f-1', fecha: '2026-07-11', motivo: 'Día del Docente Universitario', tipo: 'Feriado Institucional UNSA' },
+    { id: 'f-2', fecha: '2026-07-21', motivo: 'Día del Trabajador Universitario', tipo: 'Feriado Institucional UNSA' },
+    { id: 'f-3', fecha: '2026-08-28', motivo: 'Día de San Agustín', tipo: 'Feriado Institucional UNSA' },
+    { id: 'f-4', fecha: '2026-09-23', motivo: 'Día del Estudiante', tipo: 'Feriado Institucional UNSA' },
+    { id: 'f-5', fecha: '2026-10-08', motivo: 'Combate de Angamos', tipo: 'Feriado Oficial' },
+    { id: 'f-6', fecha: '2026-11-01', motivo: 'Día de Todos los Santos', tipo: 'Feriado Oficial' },
+    { id: 'f-7', fecha: '2026-11-11', motivo: 'Día de la UNSA', tipo: 'Feriado Institucional UNSA' },
+    { id: 'f-8', fecha: '2026-11-15', motivo: 'Paro Universitario / Huelga', tipo: 'Suspensión' },
+    { id: 'f-9', fecha: '2026-12-08', motivo: 'Inmaculada Concepción', tipo: 'Feriado Oficial' }
   ],
-
   ciclosInfo: [
     { anio: 1, ciclo: 'I', estado: 'Publicado' },
     { anio: 1, ciclo: 'II', estado: 'Publicado' },

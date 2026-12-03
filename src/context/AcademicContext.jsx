@@ -119,7 +119,38 @@ export function AcademicProvider({ children }) {
     localStorage.removeItem(STORAGE_KEY);
     setState({ ...INITIAL_DATA, sesionActiva: state.sesionActiva });
   };
+const agregarBloqueoFechas = ({ motivo, tipo, fechaInicio, fechaFin }) => {
+    const inicio = new Date(`${fechaInicio}T00:00:00`);
+    const fin = new Date(`${(fechaFin || fechaInicio)}T00:00:00`);
+    const nuevos = [];
 
+    for (let d = new Date(inicio); d <= fin; d.setDate(d.getDate() + 1)) {
+      const iso = d.toISOString().split('T')[0];
+      nuevos.push({
+        id: `bloq-${Date.now()}-${iso}`,
+        fecha: iso,
+        motivo,
+        tipo
+      });
+    }
+
+    setState((prev) => {
+      const fechasNuevas = new Set(nuevos.map((n) => n.fecha));
+      const filtrados = prev.feriados.filter((f) => !fechasNuevas.has(f.fecha));
+      return {
+        ...prev,
+        feriados: [...filtrados, ...nuevos].sort((a, b) => a.fecha.localeCompare(b.fecha))
+      };
+    });
+  };
+
+  const eliminarBloqueoFecha = (fechaIso) => {
+    setState((prev) => ({
+      ...prev,
+      feriados: prev.feriados.filter((f) => f.fecha !== fechaIso)
+    }));
+  };
+  
   return (
     <AcademicContext.Provider
       value={{

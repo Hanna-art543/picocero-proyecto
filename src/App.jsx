@@ -4,6 +4,8 @@ import TopBar from './components/TopBar';
 import Sidebar from './components/Sidebar';
 import DemoGuiada from './components/DemoGuiada';
 import EstructuraCurricular from './pages/direccion/EstructuraCurricular';
+import FeriadosReglas from './pages/direccion/FeriadosReglas';
+import SeguimientoSemanal from './pages/direccion/SeguimientoSemanal';
 import ResumenDocente from './pages/docente/ResumenDocente';
 import PrepararEvaluaciones from './pages/docente/PrepararEvaluaciones';
 import GestionReportes from './pages/delegado/GestionReportes';
