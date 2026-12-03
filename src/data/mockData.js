@@ -15,7 +15,7 @@ export const INITIAL_DATA = {
   semanaActual: 10,
   modoDesarrollador: false,
 
-  feriados: [
+feriados: [
     { id: 'f-1', fecha: '2026-07-11', motivo: 'Día del Docente Universitario', tipo: 'Feriado Institucional UNSA' },
     { id: 'f-2', fecha: '2026-07-21', motivo: 'Día del Trabajador Universitario', tipo: 'Feriado Institucional UNSA' },
     { id: 'f-3', fecha: '2026-08-28', motivo: 'Día de San Agustín', tipo: 'Feriado Institucional UNSA' },

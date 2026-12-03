@@ -2,7 +2,7 @@ import { createContext, useContext, useState, useEffect } from 'react';
 import { INITIAL_DATA, USUARIOS_SISTEMA } from '../data/mockData';
 
 const AcademicContext = createContext();
-const STORAGE_KEY = 'epis_unsa_mapa_carga_v3';
+const STORAGE_KEY = 'epis_unsa_mapa_carga_v4';
 
 const DEFAULT_TAB_POR_ROL = {
   coordinacion: 'datos',
@@ -115,11 +115,7 @@ export function AcademicProvider({ children }) {
     }));
   };
 
-  const resetDemo = () => {
-    localStorage.removeItem(STORAGE_KEY);
-    setState({ ...INITIAL_DATA, sesionActiva: state.sesionActiva });
-  };
-const agregarBloqueoFechas = ({ motivo, tipo, fechaInicio, fechaFin }) => {
+  const agregarBloqueoFechas = ({ motivo, tipo, fechaInicio, fechaFin }) => {
     const inicio = new Date(`${fechaInicio}T00:00:00`);
     const fin = new Date(`${(fechaFin || fechaInicio)}T00:00:00`);
     const nuevos = [];
@@ -150,7 +146,12 @@ const agregarBloqueoFechas = ({ motivo, tipo, fechaInicio, fechaFin }) => {
       feriados: prev.feriados.filter((f) => f.fecha !== fechaIso)
     }));
   };
-  
+
+  const resetDemo = () => {
+    localStorage.removeItem(STORAGE_KEY);
+    setState({ ...INITIAL_DATA, sesionActiva: state.sesionActiva });
+  };
+
   return (
     <AcademicContext.Provider
       value={{
