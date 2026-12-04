@@ -1,16 +1,14 @@
 import { useState } from 'react';
 import { useAcademic } from '../../context/AcademicContext';
-import { Send, CheckCircle2, Lock, FileText } from 'lucide-react';
+import { Send, CheckCircle2, Lock, FileText, History, Clock, XCircle } from 'lucide-react';
 
 export default function GestionReportes() {
-  const { votosEstudiantes, enviarReporteAlDocente, reportesDelegado } = useAcademic();
+  const { votosEstudiantes, enviarReporteAlDocente, reportesDelegado = [] } = useAcademic();
   const [diaSugerido, setDiaSugerido] = useState('2026-11-13');
   const [simulacionMasiva, setSimulacionMasiva] = useState(false);
 
-  // Votos reales registrados en la app para IHC
   const votosIHC = votosEstudiantes.filter((v) => v.cursoSigla === 'IHC');
 
-  // Si se activa la simulación de lote (ej. 12/35 votos) o los votos en vivo (4/5)
   const totalParticipantes = simulacionMasiva ? 35 : Math.max(5, votosIHC.length);
   const votosCriticos = simulacionMasiva
     ? 12
@@ -26,7 +24,6 @@ export default function GestionReportes() {
     ? Math.round((votosCriticos / totalParticipantes) * 100)
     : 0;
 
-  // Contar votos por día alternativo cercano
   const conteoDias = votosIHC.reduce((acc, v) => {
     if (v.diaAlternativoLabel) {
       acc[v.diaAlternativoLabel] = (acc[v.diaAlternativoLabel] || 0) + 1;
@@ -41,7 +38,6 @@ export default function GestionReportes() {
       ? 'Vie 13/11'
       : 'Lun 16/11';
 
-  // Resumen ejecutivo autogenerado por el sistema (No editable)
   const resumenAutogenerado = `${pctSobrecarga}% del salón (${votosCriticos}/${totalParticipantes} votos, prom. ${promedio}/5) reporta sobrecarga en IHC · Examen Parcial 2 (Mié 11/11). Fecha alternativa sugerida: ${diaLabelSeleccionado}.`;
 
   const enviado = reportesDelegado.some((r) => r.cursoSigla === 'IHC');
@@ -152,6 +148,56 @@ export default function GestionReportes() {
           <p className="text-xs font-semibold text-emerald-700 flex items-center gap-1.5">
             <CheckCircle2 className="w-4 h-4" /> Reporte enviado con el conteo oficial ({votosCriticos}/{totalParticipantes} votos). Cambia el rol arriba a "Docente" para aprobarlo.
           </p>
+        )}
+      </div>
+
+      {/* Historial de Estados de Reportes Enviados al Docente */}
+      <div className="bg-white rounded-xl border border-slate-200 overflow-hidden shadow-xs">
+        <div className="px-5 py-3.5 border-b border-slate-200 flex items-center gap-2 font-bold text-sm text-slate-800">
+          <History className="w-4 h-4 text-indigo-600" /> Historial de reportes enviados al docente y estado ({reportesDelegado.length})
+        </div>
+
+        {reportesDelegado.length === 0 ? (
+          <div className="p-5 text-xs text-slate-500">
+            Aún no has enviado reportes al docente.
+          </div>
+        ) : (
+          <table className="w-full text-sm text-left">
+            <thead className="bg-slate-50 text-xs text-slate-500 border-b border-slate-200">
+              <tr>
+                <th className="py-2.5 px-4">Curso / Grupo</th>
+                <th className="py-2.5 px-4">Actividad reportada</th>
+                <th className="py-2.5 px-4">Consolidado</th>
+                <th className="py-2.5 px-4">Fecha propuesta</th>
+                <th className="py-2.5 px-4">Estado actual</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-100">
+              {reportesDelegado.map((rep) => (
+                <tr key={rep.id}>
+                  <td className="py-3 px-4 font-bold text-[#162749]">{rep.cursoSigla} (Grp {rep.grupo})</td>
+                  <td className="py-3 px-4">{rep.actividadTitulo}</td>
+                  <td className="py-3 px-4 font-semibold">{rep.porcentajeSobrecarga}% ({rep.promedio}/5)</td>
+                  <td className="py-3 px-4 font-semibold text-slate-700">{rep.diaSugeridoLabel}</td>
+                  <td className="py-3 px-4">
+                    {rep.estado === 'aceptado' ? (
+                      <span className="inline-flex items-center gap-1 bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold px-2.5 py-1 rounded-full">
+                        <CheckCircle2 className="w-3.5 h-3.5" /> Aceptado • Movido a {rep.diaSugeridoLabel}
+                      </span>
+                    ) : rep.estado === 'rechazado' ? (
+                      <span className="inline-flex items-center gap-1 bg-rose-50 text-rose-700 border border-rose-200 text-xs font-bold px-2.5 py-1 rounded-full">
+                        <XCircle className="w-3.5 h-3.5" /> Fecha mantenida por docente
+                      </span>
+                    ) : (
+                      <span className="inline-flex items-center gap-1 bg-amber-50 text-amber-800 border border-amber-200 text-xs font-bold px-2.5 py-1 rounded-full">
+                        <Clock className="w-3.5 h-3.5" /> Enviado • Esperando respuesta docente
+                      </span>
+                    )}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         )}
       </div>
     </div>

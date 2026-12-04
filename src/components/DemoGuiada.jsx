@@ -4,8 +4,8 @@ import { Play, ChevronRight, ChevronLeft, X } from 'lucide-react';
 
 const PASOS_SIMULACION = [
   {
-    titulo: '1. Coordinación: Carga de Sílabos (Ciclo IV)',
-    rol: 'coordinacion',
+    titulo: '1. Dirección: Carga de Sílabos (Ciclo IV)',
+    rol: 'direccion',
     tab: 'datos',
     dev: false,
     accion: 'cargar_silabo',
@@ -19,25 +19,32 @@ const PASOS_SIMULACION = [
     desc: 'William Bornas (IHC - Grupo A) evalúa una fecha tentativa. Dijkstra calcula el costo mirando solo a sus estudiantes matriculados.'
   },
   {
-    titulo: '3. Modo Desarrollador: Grafo de Dijkstra',
-    rol: 'docente',
+    titulo: '3. Modo Desarrollador: Grafo DAG de Dijkstra',
+    rol: 'desarrollador',
     tab: 'registrar',
     dev: true,
-    desc: 'Con "Modo Dev: ON" se visualiza el grafo de nodos candidatos y sus costos académicos.'
+    desc: 'Con "Modo Dev: ON" se audita el grafo dirigido acíclico por capas, nodos candidatos, distribución porcentual y costos académicos.'
   },
   {
-    titulo: '4. Estudiante: Votación por cruce de examen',
+    titulo: '4. Estudiante: Cierre semanal y encuesta de cruce',
     rol: 'estudiante',
     tab: 'votacion',
     dev: false,
-    desc: 'Los estudiantes ya votaron (80% reporta sobrecarga en el Examen Parcial 2 de IHC por cruce con OyM el Mié 11/11).'
+    desc: 'El estudiante califica la semana que ya pasó (directo a Dirección) y vota si hay sobrecarga antes de la fecha límite.'
   },
   {
-    titulo: '5. Delegado: Reporte simplificado al Docente',
+    titulo: '5. Delegado: Consolidado e historial de estados',
     rol: 'delegado',
     tab: 'consolidado',
     dev: false,
-    desc: 'La delegada Camila Mendoza consolida los votos del salón y envía una propuesta directa al docente para mover el examen al Vie 13/11.'
+    desc: 'La delegada Camila Mendoza consolida los votos del salón en un resumen no editable, lo envía al docente y revisa el historial de estado.'
+  },
+  {
+    titulo: '6. Docente: Seguimiento de encuestas y aprobación',
+    rol: 'docente',
+    tab: 'reportes',
+    dev: false,
+    desc: 'El docente revisa cuántos alumnos votaron en sus encuestas (con simulación en vivo) y aprueba o mantiene la fecha propuesta.'
   }
 ];
 

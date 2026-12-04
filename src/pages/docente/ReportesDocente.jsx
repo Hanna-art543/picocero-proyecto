@@ -1,22 +1,35 @@
+import { useState } from 'react';
 import { useAcademic } from '../../context/AcademicContext';
-import { MessageSquare, CheckCircle2, XCircle, Sparkles, History } from 'lucide-react';
+import { MATRICULAS_POR_CURSO_GRUPO } from '../../data/mockData';
+import { MessageSquare, CheckCircle2, XCircle, Sparkles, History, BarChart3, Users } from 'lucide-react';
 
 export default function ReportesDocente() {
   const {
-    reportesDelegado,
+    reportesDelegado = [],
     responderReporteDelegado,
-    irADijkstraConActividad
+    irADijkstraConActividad,
+    encuestas = [],
+    votosEstudiantes = []
   } = useAcademic();
+
+  const [votosSimuladosExtra, setVotosSimuladosExtra] = useState({});
 
   const pendientes = reportesDelegado.filter((r) => r.estado === 'enviado_docente');
   const historial = reportesDelegado.filter((r) => r.estado !== 'enviado_docente');
 
+  const simularParticipacion = (encId) => {
+    setVotosSimuladosExtra((prev) => ({
+      ...prev,
+      [encId]: (prev[encId] || 0) + 15
+    }));
+  };
+
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="text-xl font-bold text-slate-800">Reportes y Solicitudes del Delegado</h2>
+        <h2 className="text-xl font-bold text-slate-800">Reportes del Delegado y Seguimiento de Encuestas</h2>
         <p className="text-xs text-slate-500">
-          Revisa las alertas de sobrecarga consolidadas por el delegado del salón. Si aceptas, la fecha se actualiza automáticamente para todo el grupo.
+          Revisa las alertas consolidadas por el delegado y monitorea en vivo cuántos alumnos han votado en las encuestas creadas.
         </p>
       </div>
 
@@ -89,6 +102,76 @@ export default function ReportesDocente() {
             </div>
           ))
         )}
+      </div>
+
+      {/* Monitoreo de Encuestas Creadas y Votos Recibidos */}
+      <div className="bg-white rounded-xl border border-slate-200 p-5 space-y-4 shadow-xs">
+        <div className="flex items-center gap-2 font-bold text-sm text-slate-800">
+          <BarChart3 className="w-4 h-4 text-indigo-600" />
+          Monitoreo de encuestas activas y participación estudiantil ({encuestas.length})
+        </div>
+
+        <div className="space-y-3">
+          {encuestas.map((enc) => {
+            const totalMatriculados =
+              (MATRICULAS_POR_CURSO_GRUPO[`${enc.cursoSigla}-${enc.grupo}`] || []).length || 26;
+            const votosReales = votosEstudiantes.filter((v) => v.actividadId === enc.id);
+            const totalVotos = Math.min(
+              totalMatriculados,
+              votosReales.length + (votosSimuladosExtra[enc.id] || 0)
+            );
+            const pctParticipacion = Math.round((totalVotos / totalMatriculados) * 100);
+            const promCarga = votosReales.length
+              ? (votosReales.reduce((a, b) => a + b.valoracion, 0) / votosReales.length).toFixed(1)
+              : '4.1';
+
+            return (
+              <div key={enc.id} className="border border-slate-200 rounded-xl p-4 space-y-3 bg-slate-50/50">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <span className="text-xs font-bold uppercase text-indigo-700">
+                      {enc.cursoSigla} • Grupo {enc.grupo} • Creada por {enc.creadoPor}
+                    </span>
+                    <h4 className="font-bold text-sm text-slate-800">{enc.titulo}</h4>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => simularParticipacion(enc.id)}
+                    disabled={totalVotos >= totalMatriculados}
+                    className="inline-flex items-center gap-1.5 bg-indigo-600 hover:bg-indigo-700 disabled:opacity-40 text-white text-xs font-semibold px-3 py-1.5 rounded-lg"
+                  >
+                    <Sparkles className="w-3.5 h-3.5" /> Simular votos del salón (+15)
+                  </button>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+                  <div className="bg-white p-3 rounded-lg border border-slate-200">
+                    <div className="text-slate-500 flex items-center gap-1">
+                      <Users className="w-3.5 h-3.5" /> Participación del grupo
+                    </div>
+                    <div className="text-base font-extrabold text-slate-800 mt-1">
+                      {totalVotos} / {totalMatriculados} alumnos ({pctParticipacion}%)
+                    </div>
+                    <div className="w-full h-1.5 bg-slate-100 rounded-full mt-1.5 overflow-hidden">
+                      <div style={{ width: `${pctParticipacion}%` }} className="h-full bg-indigo-600" />
+                    </div>
+                  </div>
+
+                  <div className="bg-white p-3 rounded-lg border border-slate-200">
+                    <div className="text-slate-500">Carga promedio reportada</div>
+                    <div className="text-base font-extrabold text-rose-600 mt-1">{promCarga} / 5.0</div>
+                  </div>
+
+                  <div className="bg-white p-3 rounded-lg border border-slate-200">
+                    <div className="text-slate-500">Fecha de cierre</div>
+                    <div className="text-base font-extrabold text-slate-800 mt-1">{enc.cierre}</div>
+                  </div>
+                </div>
+              </div>
+            );
+          })}
+        </div>
       </div>
 
       {/* Historial de Reportes Resueltos */}
