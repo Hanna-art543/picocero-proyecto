@@ -2,7 +2,7 @@ import { createContext, useContext, useState, useEffect } from 'react';
 import { INITIAL_DATA, USUARIOS_SISTEMA } from '../data/mockData';
 
 const AcademicContext = createContext();
-const STORAGE_KEY = 'epis_unsa_mapa_carga_v10';
+const STORAGE_KEY = 'epis_unsa_mapa_carga_v11';
 
 const DEFAULT_TAB_POR_ROL = {
   direccion: 'datos',
@@ -142,11 +142,26 @@ export function AcademicProvider({ children }) {
   };
 
   const importarSilaboParseado = (codigoCurso, actividadesExtraidas) => {
-    setState((prev) => ({
-      ...prev,
-      cursos: prev.cursos.map((c) => (c.codigo === codigoCurso ? { ...c, silaboCargado: true } : c)),
-      actividades: [...prev.actividades, ...actividadesExtraidas]
-    }));
+    setState((prev) => {
+      const idsNuevos = new Set(actividadesExtraidas.map((a) => a.id));
+      const clavesNuevas = new Set(
+        actividadesExtraidas.map((a) => `${a.cursoSigla}-${a.grupo}-${a.titulo}`)
+      );
+
+      const sinDuplicados = prev.actividades.filter(
+        (a) =>
+          !idsNuevos.has(a.id) &&
+          !clavesNuevas.has(`${a.cursoSigla}-${a.grupo}-${a.titulo}`)
+      );
+
+      return {
+        ...prev,
+        cursos: prev.cursos.map((c) =>
+          c.codigo === codigoCurso ? { ...c, silaboCargado: true } : c
+        ),
+        actividades: [...sinDuplicados, ...actividadesExtraidas]
+      };
+    });
   };
 
   const agregarBloqueoFechas = ({ motivo, tipo, fechaInicio, fechaFin }) => {
