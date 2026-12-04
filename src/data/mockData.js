@@ -1,12 +1,13 @@
 export const USUARIOS_SISTEMA = [
   { id: 'u-coord', rol: 'coordinacion', nombre: 'Mg. Percy Oscar Huertas Níquen', correo: 'phuertas@unsa.edu.pe', cargo: 'Director de Escuela - EPIS UNSA', pass: '1234' },
   { id: 'u-doc1', rol: 'docente', nombre: 'Mg. William Milton Bornas Rios', correo: 'wbornas@unsa.edu.pe', cargo: 'Docente (IHC · OyM · AC · EMAT)', cursos: ['IHC', 'OyM', 'AC', 'EMAT'], pass: '1234' },
-  { id: 'u-doc2', rol: 'docente', nombre: 'Dra. Antonia Quispe Mamani', correo: 'aquispe@unsa.edu.pe', cargo: 'Docente (EMAT)', cursos: ['EMAT'], pass: '1234' },
-  { id: 'u-del', rol: 'delegado', nombre: 'Camila Mendoza (Delegada)', correo: 'cmendoza@unsa.edu.pe', cargo: 'Delegada Ciclo IV · Grupo A', estudianteId: 'E01', pass: '1234' },
-  { id: 'u-est', rol: 'estudiante', nombre: 'Bruno Huamán', correo: 'bhuaman@unsa.edu.pe', cargo: 'Estudiante Ciclo IV · Grupo A', estudianteId: 'E02', pass: '1234' },
+  { id: 'u-del', rol: 'delegado', nombre: 'Camila Mendoza (Delegada · E01)', correo: 'cmendoza@unsa.edu.pe', cargo: 'Delegada · IHC-A, OyM-A, AC-A, EMAT-A', estudianteId: 'E01', pass: '1234' },
+  { id: 'u-est1', rol: 'estudiante', nombre: 'Bruno Huamán (E02 · Perfil IHC/AC Grp A)', correo: 'bhuaman@unsa.edu.pe', cargo: 'Estudiante · IHC-A, OyM-A, AC-A, EMAT-A', estudianteId: 'E02', pass: '1234' },
+  { id: 'u-est2', rol: 'estudiante', nombre: 'Lucía Paredes (E13 · Perfil OyM Grp B)', correo: 'lparedes@unsa.edu.pe', cargo: 'Estudiante · IHC-A, OyM-B, AC-A, EMAT-A', estudianteId: 'E13', pass: '1234' },
+  { id: 'u-est3', rol: 'estudiante', nombre: 'Diego Quispe (E23 · Perfil AC/EMAT Grp B)', correo: 'dquispe@unsa.edu.pe', cargo: 'Estudiante · IHC-B, OyM-A, AC-B, EMAT-B', estudianteId: 'E23', pass: '1234' },
+  { id: 'u-est4', rol: 'estudiante', nombre: 'Valeria Soto (E31 · Perfil EMAT Grp A / AC Grp B)', correo: 'vsoto@unsa.edu.pe', cargo: 'Estudiante · IHC-B, OyM-B, AC-B, EMAT-A', estudianteId: 'E31', pass: '1234' },
   { id: 'u-dev', rol: 'desarrollador', nombre: 'Ing. Modo Desarrollador (Auditoría)', correo: 'dev.epis@unsa.edu.pe', cargo: 'Laboratorio de Pruebas Dijkstra & Grafo DAG', pass: '1234' }
 ];
-
 // Población de 40 estudiantes con matrículas cruzadas entre Grupo A y Grupo B en los 4 cursos
 const TODOS_40 = Array.from({ length: 40 }, (_, i) => `E${String(i + 1).padStart(2, '0')}`);
 const PERFIL_1_12 = TODOS_40.slice(0, 12);   // E01..E12: IHC-A, OyM-A, AC-A, EMAT-A
@@ -269,6 +270,13 @@ export const INITIAL_DATA = {
       preguntaPrincipal: '¿Qué tan alta es tu carga académica en estos días, considerando tus pendientes en todos tus cursos? (1 = muy baja, 5 = muy alta)',
       estado: 'Abierta'
     }
+  ],
+  evaluacionesSemanaPasada: [
+    { id: 'sp-1', semana: 9, ciclo: 'IV', estudiante: 'E01', puntaje: 3, comentario: 'Semana manejable' },
+    { id: 'sp-2', semana: 9, ciclo: 'IV', estudiante: 'E02', puntaje: 3, comentario: 'Normal' },
+    { id: 'sp-3', semana: 10, ciclo: 'IV', estudiante: 'E01', puntaje: 4, comentario: 'Varios laboratorios seguidos' },
+    { id: 'sp-4', semana: 10, ciclo: 'IV', estudiante: 'E02', puntaje: 5, comentario: 'Muy cargada antes de parciales' },
+    { id: 'sp-5', semana: 10, ciclo: 'IV', estudiante: 'E13', puntaje: 4, comentario: 'Cruce de prácticas' }
   ],
 
   reportesDelegado: [

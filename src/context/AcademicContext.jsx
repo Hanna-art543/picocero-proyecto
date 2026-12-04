@@ -2,9 +2,10 @@ import { createContext, useContext, useState, useEffect } from 'react';
 import { INITIAL_DATA, USUARIOS_SISTEMA } from '../data/mockData';
 
 const AcademicContext = createContext();
-const STORAGE_KEY = 'epis_unsa_mapa_carga_v8';
+const STORAGE_KEY = 'epis_unsa_mapa_carga_v10';
 
 const DEFAULT_TAB_POR_ROL = {
+  direccion: 'datos',
   coordinacion: 'datos',
   docente: 'resumen',
   delegado: 'mi_cronograma',
@@ -33,8 +34,11 @@ export function AcademicProvider({ children }) {
 
   const cerrarSesion = () => setState((prev) => ({ ...prev, sesionActiva: null }));
 
-  const cambiarRolRapido = (nuevoRol) => {
-    const user = USUARIOS_SISTEMA.find((u) => u.rol === nuevoRol) || USUARIOS_SISTEMA[0];
+  const cambiarRolRapido = (nuevoRol, usuarioId = null) => {
+    const user =
+      (usuarioId && USUARIOS_SISTEMA.find((u) => u.id === usuarioId)) ||
+      USUARIOS_SISTEMA.find((u) => u.rol === nuevoRol) ||
+      USUARIOS_SISTEMA[0];
     iniciarSesion(user);
   };
 
@@ -89,6 +93,18 @@ export function AcademicProvider({ children }) {
       votosEstudiantes: [
         ...prev.votosEstudiantes.filter((v) => !(v.actividadId === voto.actividadId && v.estudiante === voto.estudiante)),
         { ...voto, id: `v-${Date.now()}` }
+      ]
+    }));
+  };
+
+  const votarSemanaPasada = ({ semana, ciclo = 'IV', estudiante, puntaje, comentario }) => {
+    setState((prev) => ({
+      ...prev,
+      evaluacionesSemanaPasada: [
+        ...(prev.evaluacionesSemanaPasada || []).filter(
+          (e) => !(e.semana === semana && e.estudiante === estudiante)
+        ),
+        { id: `sp-${Date.now()}`, semana, ciclo, estudiante, puntaje: Number(puntaje), comentario }
       ]
     }));
   };
@@ -183,6 +199,7 @@ export function AcademicProvider({ children }) {
         agregarActividad,
         crearEncuesta,
         registrarVotoEstudiante,
+        votarSemanaPasada,
         enviarReporteAlDocente,
         responderReporteDelegado,
         importarSilaboParseado,

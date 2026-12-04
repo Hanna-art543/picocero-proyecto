@@ -1,4 +1,5 @@
 import { useAcademic } from '../context/AcademicContext';
+import { USUARIOS_SISTEMA } from '../data/mockData';
 import { RotateCcw, Code2, FastForward } from 'lucide-react';
 
 export default function TopBar() {
@@ -24,7 +25,8 @@ export default function TopBar() {
           <div>
             <h1 className="font-bold text-sm leading-tight">Coordinación y Carga Académica</h1>
             <p className="text-[11px] text-slate-300">
-              Feria de Proyectos 2026 • Semestre {periodoActivo} • Sesión: <span className="text-amber-300 font-semibold">{sesionActiva?.nombre}</span>
+              Feria de Proyectos 2026 • Semestre {periodoActivo} • Sesión:{' '}
+              <span className="text-amber-300 font-semibold">{sesionActiva?.nombre}</span>
             </p>
           </div>
         </div>
@@ -43,18 +45,22 @@ export default function TopBar() {
             </select>
           </div>
 
-          {/* Selector Cambio Rápido de Rol */}
+          {/* Selector Cambio Rápido entre todos los usuarios (incluidos los 4 perfiles de estudiante y Desarrollador) */}
           <div className="flex items-center gap-1.5 bg-[#0f1c36] px-2.5 py-1.5 rounded-lg border border-slate-700">
             <span className="text-slate-400">Ver como:</span>
             <select
-              value={sesionActiva?.rol || 'docente'}
-              onChange={(e) => cambiarRolRapido(e.target.value)}
-              className="bg-transparent font-semibold text-amber-300 focus:outline-none cursor-pointer"
+              value={sesionActiva?.id || ''}
+              onChange={(e) => {
+                const elegido = USUARIOS_SISTEMA.find((u) => u.id === e.target.value);
+                if (elegido) cambiarRolRapido(elegido.rol, elegido.id);
+              }}
+              className="bg-transparent font-semibold text-amber-300 focus:outline-none cursor-pointer max-w-[260px]"
             >
-              <option value="coordinacion" className="text-slate-900">Coordinación (Dra. López)</option>
-              <option value="docente" className="text-slate-900">Docente (William Bornas)</option>
-              <option value="delegado" className="text-slate-900">Delegado (Camila Mendoza)</option>
-              <option value="estudiante" className="text-slate-900">Estudiante (Bruno Huamán)</option>
+              {USUARIOS_SISTEMA.map((u) => (
+                <option key={u.id} value={u.id} className="text-slate-900">
+                  {u.rol.toUpperCase()}: {u.nombre}
+                </option>
+              ))}
             </select>
           </div>
 
