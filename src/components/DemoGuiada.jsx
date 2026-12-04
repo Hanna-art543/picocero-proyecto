@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useAcademic } from '../context/AcademicContext';
 import { Play, ChevronRight, ChevronLeft, X } from 'lucide-react';
 
@@ -16,7 +16,7 @@ const PASOS_SIMULACION = [
     rol: 'docente',
     tab: 'registrar',
     dev: false,
-    desc: 'William Bornas (IHC - Grupo A) evalúa una fecha tentativa. Dijkstra calcula el costo mirando solo a sus 5 estudiantes matriculados.'
+    desc: 'William Bornas (IHC - Grupo A) evalúa una fecha tentativa. Dijkstra calcula el costo mirando solo a sus estudiantes matriculados.'
   },
   {
     titulo: '3. Modo Desarrollador: Grafo de Dijkstra',
@@ -51,14 +51,31 @@ export default function DemoGuiada() {
 
   const [abierto, setAbierto] = useState(false);
   const [pasoIdx, setPasoIdx] = useState(0);
+  const timeoutRef = useRef(null);
+
+  useEffect(() => {
+    return () => {
+      if (timeoutRef.current) {
+        clearTimeout(timeoutRef.current);
+      }
+    };
+  }, []);
 
   const ejecutarPaso = (idx) => {
     const paso = PASOS_SIMULACION[idx];
+    if (!paso) return;
+
+    if (timeoutRef.current) {
+      clearTimeout(timeoutRef.current);
+    }
+
     setPasoIdx(idx);
     cambiarRolRapido(paso.rol);
-    setTimeout(() => {
+
+    timeoutRef.current = setTimeout(() => {
       setTabActiva(paso.tab);
       setModoDesarrollador(paso.dev);
+
       if (paso.accion === 'cargar_silabo') {
         importarSilaboParseado('2502225', [
           {
@@ -82,6 +99,7 @@ export default function DemoGuiada() {
   if (!abierto) {
     return (
       <button
+        type="button"
         onClick={() => {
           setAbierto(true);
           ejecutarPaso(0);
@@ -101,7 +119,12 @@ export default function DemoGuiada() {
         <span className="text-[11px] font-bold uppercase tracking-wider text-amber-800 bg-amber-100 px-2 py-0.5 rounded">
           Simulación • Paso {pasoIdx + 1} / {PASOS_SIMULACION.length}
         </span>
-        <button onClick={() => setAbierto(false)} className="text-slate-400 hover:text-slate-700">
+        <button
+          type="button"
+          onClick={() => setAbierto(false)}
+          className="text-slate-400 hover:text-slate-700"
+          aria-label="Cerrar simulación"
+        >
           <X className="w-4 h-4" />
         </button>
       </div>
@@ -113,6 +136,7 @@ export default function DemoGuiada() {
 
       <div className="flex items-center justify-between pt-2 border-t border-slate-100">
         <button
+          type="button"
           disabled={pasoIdx === 0}
           onClick={() => ejecutarPaso(pasoIdx - 1)}
           className="inline-flex items-center gap-1 text-xs font-semibold text-slate-600 disabled:opacity-40"
@@ -122,6 +146,7 @@ export default function DemoGuiada() {
 
         {pasoIdx < PASOS_SIMULACION.length - 1 ? (
           <button
+            type="button"
             onClick={() => ejecutarPaso(pasoIdx + 1)}
             className="inline-flex items-center gap-1 bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold text-xs px-3 py-1.5 rounded-lg"
           >
@@ -129,6 +154,7 @@ export default function DemoGuiada() {
           </button>
         ) : (
           <button
+            type="button"
             onClick={() => setAbierto(false)}
             className="bg-emerald-600 text-white font-bold text-xs px-3 py-1.5 rounded-lg"
           >

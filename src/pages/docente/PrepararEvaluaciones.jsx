@@ -1,9 +1,18 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useAcademic } from '../../context/AcademicContext';
 import { MATRICULAS_POR_CURSO_GRUPO } from '../../data/mockData';
 import { calcularRecomendacionDijkstra } from '../../utils/dijkstraEngine';
 import SemaforoBadge from '../../components/SemaforoBadge';
-import { Sparkles, Check, MessageSquare, Code2, CalendarOff, FlaskConical } from 'lucide-react';
+import {
+  Sparkles,
+  Check,
+  MessageSquare,
+  Code2,
+  CalendarOff,
+  FlaskConical,
+  TrendingDown,
+  GitBranch
+} from 'lucide-react';
 
 function generarVentanaDiasHabiles(fechaBaseIso) {
   const base = new Date(`${fechaBaseIso}T12:00:00`);
@@ -45,6 +54,16 @@ export default function PrepararEvaluaciones() {
   const [fechaTentativa, setFechaTentativa] = useState('2026-11-18');
   const [recomendaciones, setRecomendaciones] = useState([]);
   const [fechaElegida, setFechaElegida] = useState('');
+  const [historialDecisiones, setHistorialDecisiones] = useState([]);
+  const alertTimeoutRef = useRef(null);
+
+  useEffect(() => {
+    return () => {
+      if (alertTimeoutRef.current) {
+        clearTimeout(alertTimeoutRef.current);
+      }
+    };
+  }, []);
 
   useEffect(() => {
     if (preseleccionDijkstra) {
@@ -59,7 +78,6 @@ export default function PrepararEvaluaciones() {
 
   const feriadoSeleccionado = feriados.find((f) => f.fecha === fechaTentativa);
 
-  // Obtener la matrícula heterogénea real de ese curso y grupo (de la población de 40)
   const claveMatricula = `${cursoSel}-${grupoSel}`;
   const estudiantesCurso = MATRICULAS_POR_CURSO_GRUPO[claveMatricula] || [];
 
@@ -98,6 +116,41 @@ export default function PrepararEvaluaciones() {
   const confirmarActividad = () => {
     const opt = recomendaciones.find((r) => r.fecha === fechaElegida);
     if (!opt) return;
+
+    const candidataTentativa =
+      recomendaciones.find((r) => r.fecha === fechaTentativa || r.esTentativa) ||
+      recomendaciones[recomendaciones.length - 1];
+
+    const nuevaDecision = {
+      id: `${Date.now()}-${cursoSel}-${grupoSel}`,
+      cursoSigla: cursoSel,
+      grupo: grupoSel,
+      titulo,
+      tipo,
+      peso: Number(peso),
+      fechaTentativa,
+      fechaConfirmada: opt.fecha,
+      diaConfirmadoLabel: opt.diaNombre,
+      totalAlumnos: estudiantesCurso.length,
+      costoElegido: opt.costoTotal,
+      costoTentativo: candidataTentativa?.costoTotal ?? opt.costoTotal,
+      sobrecargaElegida: opt.pctSobrecargados,
+      sobrecargaTentativa: candidataTentativa?.pctSobrecargados ?? opt.pctSobrecargados,
+      cargaGrupoElegida: opt.cargaGrupoResultante,
+      cargaGrupoTentativa: candidataTentativa?.cargaGrupoResultante ?? opt.cargaGrupoResultante,
+      grafoSnapshot: recomendaciones.map((n) => ({
+        fecha: n.fecha,
+        diaNombre: n.diaNombre,
+        costoTotal: n.costoTotal,
+        pctSobrecargados: n.pctSobrecargados,
+        pctMedia: n.pctMedia,
+        pctBaja: n.pctBaja,
+        esOptima: n.fecha === recomendaciones[0]?.fecha,
+        esElegida: n.fecha === opt.fecha,
+        esTentativa: n.fecha === fechaTentativa || Boolean(n.esTentativa)
+      }))
+    };
+
     agregarActividad({
       cursoSigla: cursoSel,
       grupo: grupoSel,
@@ -110,8 +163,18 @@ export default function PrepararEvaluaciones() {
       peso: Number(peso),
       estudiantes: estudiantesCurso
     });
+
+    setHistorialDecisiones((prev) => [nuevaDecision, ...prev]);
     setRecomendaciones([]);
-    alert(`Actividad "${titulo}" registrada el ${opt.diaNombre} para ${cursoSel} - Grupo ${grupoSel} (${estudiantesCurso.length} alumnos).`);
+
+    if (alertTimeoutRef.current) {
+      clearTimeout(alertTimeoutRef.current);
+    }
+    alertTimeoutRef.current = setTimeout(() => {
+      alert(
+        `Actividad "${titulo}" registrada el ${opt.diaNombre} para ${cursoSel} - Grupo ${grupoSel} (${estudiantesCurso.length} alumnos).`
+      );
+    }, 0);
   };
 
   return (
@@ -211,6 +274,7 @@ export default function PrepararEvaluaciones() {
           {rep.estado === 'enviado_docente' ? (
             <div className="flex items-center gap-2 shrink-0">
               <button
+                type="button"
                 onClick={() =>
                   responderReporteDelegado(
                     rep.id,
@@ -224,6 +288,7 @@ export default function PrepararEvaluaciones() {
                 Aceptar cambio ({rep.diaSugeridoLabel})
               </button>
               <button
+                type="button"
                 onClick={() => responderReporteDelegado(rep.id, 'rechazado')}
                 className="bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-xs font-semibold px-3 py-2 rounded-lg"
               >
@@ -361,6 +426,7 @@ export default function PrepararEvaluaciones() {
         </div>
 
         <button
+          type="button"
           onClick={() => ejecutarDijkstra()}
           className="inline-flex items-center gap-2 bg-[#162749] hover:bg-slate-800 text-white text-sm font-semibold px-4 py-2.5 rounded-lg transition"
         >
@@ -450,6 +516,7 @@ export default function PrepararEvaluaciones() {
 
           <div className="flex justify-end">
             <button
+              type="button"
               onClick={confirmarActividad}
               className="inline-flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold px-4 py-2 rounded-lg"
             >
@@ -486,6 +553,129 @@ export default function PrepararEvaluaciones() {
               </div>
             </div>
           )}
+        </div>
+      )}
+
+      {/* Modo Desarrollador: Grafo y Justificación de Mejora por Cada Decisión Tomada */}
+      {modoDesarrollador && historialDecisiones.length > 0 && (
+        <div className="bg-slate-950 text-slate-100 p-5 rounded-xl border border-emerald-500/50 space-y-4">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2 text-emerald-300 text-xs font-extrabold uppercase tracking-wider">
+              <GitBranch className="w-4 h-4" /> Auditoría de Decisiones Tomadas (Grafo DAG y Mejora vs. Fecha Tentativa)
+            </div>
+            <span className="text-[11px] text-slate-400">
+              {historialDecisiones.length} {historialDecisiones.length === 1 ? 'decisión registrada' : 'decisiones registradas'}
+            </span>
+          </div>
+
+          <div className="space-y-4">
+            {historialDecisiones.map((dec) => {
+              const deltaCosto = Number((dec.costoTentativo - dec.costoElegido).toFixed(2));
+              const deltaSobrecarga = Number((dec.sobrecargaTentativa - dec.sobrecargaElegida).toFixed(1));
+              const mejoraPositiva = deltaCosto > 0 || deltaSobrecarga > 0;
+
+              return (
+                <div
+                  key={dec.id}
+                  className="bg-slate-900 border border-slate-800 rounded-xl p-4 space-y-3"
+                >
+                  <div className="flex flex-col md:flex-row md:items-center justify-between gap-2 border-b border-slate-800 pb-3">
+                    <div>
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <span className="text-xs font-bold px-2 py-0.5 rounded bg-indigo-950 text-indigo-300 border border-indigo-700">
+                          {dec.cursoSigla} · Grp {dec.grupo}
+                        </span>
+                        <span className="font-bold text-sm text-white">{dec.titulo}</span>
+                        <span className="text-[11px] text-slate-400">
+                          ({dec.tipo} · Peso {dec.peso} · {dec.totalAlumnos} alumnos)
+                        </span>
+                      </div>
+                      <p className="text-xs text-slate-300 mt-1">
+                        Tentativa: <strong className="text-amber-300">{dec.fechaTentativa}</strong> → Confirmada:{' '}
+                        <strong className="text-emerald-300">{dec.diaConfirmadoLabel} ({dec.fechaConfirmada})</strong>
+                      </p>
+                    </div>
+
+                    <div className="bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-xs shrink-0">
+                      <div className="flex items-center gap-1.5 font-bold text-emerald-300">
+                        <TrendingDown className="w-3.5 h-3.5" />
+                        {mejoraPositiva
+                          ? 'Justificación de mejora con Dijkstra'
+                          : 'Se mantuvo el menor costo disponible'}
+                      </div>
+                      <div className="text-slate-300 mt-1 space-y-0.5">
+                        <div>
+                          Costo arista: <span className="font-mono">{dec.costoTentativo}</span> →{' '}
+                          <span className="font-mono text-emerald-300 font-bold">{dec.costoElegido}</span>{' '}
+                          {deltaCosto !== 0 && (
+                            <span className={deltaCosto > 0 ? 'text-emerald-400 font-semibold' : 'text-amber-300'}>
+                              ({deltaCosto > 0 ? `-${deltaCosto} costo` : `+${Math.abs(deltaCosto)} costo`})
+                            </span>
+                          )}
+                        </div>
+                        <div>
+                          Sobrecarga alta: <span className="font-mono">{dec.sobrecargaTentativa}%</span> →{' '}
+                          <span className="font-mono text-emerald-300 font-bold">{dec.sobrecargaElegida}%</span>{' '}
+                          {deltaSobrecarga !== 0 && (
+                            <span className={deltaSobrecarga > 0 ? 'text-emerald-400 font-semibold' : 'text-amber-300'}>
+                              ({deltaSobrecarga > 0 ? `-${deltaSobrecarga}% alumnos` : `+${Math.abs(deltaSobrecarga)}% alumnos`})
+                            </span>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Grafo DAG de esa decisión específica */}
+                  <div className="space-y-1.5">
+                    <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                      Grafo de candidatos evaluados en esta decisión
+                    </div>
+                    <div className="flex flex-wrap items-center gap-2 text-xs">
+                      <div className="px-2.5 py-1.5 rounded-full bg-indigo-600 font-bold text-[11px]">
+                        Origen (O)
+                      </div>
+                      <span className="text-slate-500">→</span>
+                      {dec.grafoSnapshot.map((nodo) => (
+                        <div
+                          key={nodo.fecha}
+                          className={`p-2 rounded-lg border min-w-[130px] ${
+                            nodo.esElegida
+                              ? 'border-emerald-400 bg-emerald-950/70 text-emerald-100 ring-1 ring-emerald-400'
+                              : nodo.esTentativa
+                              ? 'border-amber-500/70 bg-amber-950/30 text-amber-100'
+                              : 'border-slate-700 bg-slate-800/80 text-slate-200'
+                          }`}
+                        >
+                          <div className="flex items-center justify-between gap-1">
+                            <span className="font-bold">{nodo.diaNombre}</span>
+                            {nodo.esElegida && (
+                              <span className="text-[9px] font-extrabold uppercase px-1.5 py-0.5 rounded bg-emerald-500 text-slate-950">
+                                Elegida
+                              </span>
+                            )}
+                            {!nodo.esElegida && nodo.esTentativa && (
+                              <span className="text-[9px] font-bold uppercase px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300">
+                                Tentativa
+                              </span>
+                            )}
+                          </div>
+                          <div className="font-mono text-[11px] mt-0.5">Costo: {nodo.costoTotal}</div>
+                          <div className="text-[10px] text-slate-400">
+                            Alta {nodo.pctSobrecargados}% · Med {nodo.pctMedia}% · Baj {nodo.pctBaja}%
+                          </div>
+                        </div>
+                      ))}
+                      <span className="text-slate-500">→</span>
+                      <div className="px-2.5 py-1.5 rounded-full bg-indigo-600 font-bold text-[11px]">
+                        Fin (F)
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
         </div>
       )}
     </div>
